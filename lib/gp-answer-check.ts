@@ -32,6 +32,29 @@ export function changedFields(before: GpQuestions | undefined, after: GpQuestion
   return CONFIG_FIELDS.filter(f => !sameSet(optionsFor(before, f), optionsFor(after, f)))
 }
 
+// Drivers that appear more than once across the three duels (P5, P6, P7), counting both sides of each duel:
+// a driver in two duels (or against himself) makes the questions overlap, so the admin must fix it before saving.
+export function duelRepeats(cfg: Pick<GpQuestions, 'p5' | 'p6' | 'p7'>): { codigo: string; nome: string; duels: string[] }[] {
+  const seen = new Map<string, { nome: string; duels: string[] }>()
+  const add = (codigo: string, nome: string, duel: string) => {
+    const k = (codigo || '').toUpperCase()
+    if (!k) return
+    const e = seen.get(k) ?? { nome: nome || codigo, duels: [] }
+    e.duels.push(duel)
+    seen.set(k, e)
+  }
+  for (const [label, d] of [['P5', cfg.p5], ['P6', cfg.p6], ['P7', cfg.p7]] as const) {
+    add(d.driverA, d.nameA, label)
+    add(d.driverB, d.nameB, label)
+  }
+  return Array.from(seen.entries()).filter(([, e]) => e.duels.length > 1).map(([codigo, e]) => ({ codigo, nome: e.nome, duels: e.duels }))
+}
+
+export function duelRepeatsMessage(cfg: Pick<GpQuestions, 'p5' | 'p6' | 'p7'>): string {
+  const r = duelRepeats(cfg)
+  return r.map(x => `${x.nome} (${x.duels.join(' e ')})`).join(', ')
+}
+
 // Fields of a prediction whose answer is not one of the options of the current config.
 export function invalidAnswers(cfg: GpQuestions, pred: Partial<Record<ConfigField, string | null>>): ConfigField[] {
   return CONFIG_FIELDS.filter(f => {

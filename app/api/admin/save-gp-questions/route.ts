@@ -3,7 +3,7 @@ import { createClient as createServerClient } from '@/lib/supabase/server'
 import { createClient } from '@supabase/supabase-js'
 import { getEffectiveGpConfig } from '@/lib/gp-config'
 import { isDeadlinePassed } from '@/lib/scoring'
-import { changedFields } from '@/lib/gp-answer-check'
+import { changedFields, duelRepeats, duelRepeatsMessage } from '@/lib/gp-answer-check'
 import type { GpQuestions } from '@/lib/gp-questions'
 
 const supabaseAdmin = createClient(
@@ -24,6 +24,11 @@ export async function POST(req: NextRequest) {
 
     const { gp_id, config } = await req.json()
     if (!gp_id || !config) return NextResponse.json({ error: 'Dados inválidos.' }, { status: 400 })
+
+    // A driver can only appear once across the three duels (also enforced in the editor)
+    if (config.p5 && config.p6 && config.p7 && duelRepeats(config).length > 0) {
+      return NextResponse.json({ error: `Piloto repetido nos duelos: ${duelRepeatsMessage(config)}. Cada piloto só pode aparecer num duelo.` }, { status: 400 })
+    }
 
     const { data: gp } = await supabaseAdmin
       .from('gp_calendar').select('round, deadline_play').eq('id', gp_id).single()

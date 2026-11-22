@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { gpDrivers } from '@/lib/gp-drivers'
 import type { GpQuestions, DuelConfig, DriverOption } from '@/lib/gp-questions'
 import { TEAM_COLORS } from '@/lib/gp-questions'
+import { duelRepeats, duelRepeatsMessage } from '@/lib/gp-answer-check'
 
 function driverColor(equipa: string): string {
   return TEAM_COLORS[equipa] ?? '#888888'
@@ -136,7 +137,14 @@ export default function GpQuestionsEditor({
     .filter(o => p13Codes.has(o.codigo))
     .map(o => o.nome)
 
+  // Detect drivers repeated across the three duels (or facing themselves)
+  const duelDuplicates = duelRepeats(config)
+
   async function handleSave() {
+    if (duelDuplicates.length > 0) {
+      setError(`Piloto repetido nos duelos: ${duelRepeatsMessage(config)}. Cada piloto só pode aparecer num duelo.`)
+      return
+    }
     if (duplicateDrivers.length > 0) {
       setError(`Piloto(s) duplicado(s) em P13 e P15: ${duplicateDrivers.join(', ')}. Cada piloto só pode aparecer numa pergunta especial.`)
       return
@@ -212,6 +220,15 @@ export default function GpQuestionsEditor({
         onLabelChange={v => setConfig(c => ({ ...c, p15Label: v }))}
         onOptionsChange={opts => setConfig(c => ({ ...c, p15Options: opts }))}
       />
+
+      {duelDuplicates.length > 0 && (
+        <div className="bg-yellow-900/30 border border-yellow-500/40 rounded-lg px-4 py-3">
+          <p className="text-yellow-400 font-bold text-sm mb-1">⚠️ Piloto repetido nos duelos</p>
+          <p className="text-yellow-300 text-xs">
+            {duelDuplicates.map(d => `${d.nome} (${d.duels.join(' e ')})`).join(', ')} aparece mais de uma vez nos duelos. Cada piloto só pode estar num duelo. Corrige antes de guardar.
+          </p>
+        </div>
+      )}
 
       {duplicateDrivers.length > 0 && (
         <div className="bg-yellow-900/30 border border-yellow-500/40 rounded-lg px-4 py-3">
