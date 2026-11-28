@@ -779,7 +779,7 @@ const GP_QUESTIONS: Record<number, GpQuestions> = {
     ],
   },
 
-  20: { // R20 — Qatar
+  22: { // R22 — Qatar
     gpName: 'Qatar', gpPrep: 'do',
     p2Label: "Qual será a TERCEIRA equipa, que vai pontuar mais no Grande Prémio do Qatar?",
     p3Options: P3_OPTIONS,
@@ -814,7 +814,7 @@ const GP_QUESTIONS: Record<number, GpQuestions> = {
     ],
   },
 
-  21: { // R21 — Abu Dhabi
+  23: { // R23 — Abu Dhabi
     gpName: 'Abu Dhabi', gpPrep: 'de',
     p2Label: "Qual será a TERCEIRA equipa, que vai pontuar mais no Grande Prémio de Abu Dhabi?",
     p3Options: P3_OPTIONS,
