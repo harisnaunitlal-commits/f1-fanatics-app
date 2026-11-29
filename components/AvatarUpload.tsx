@@ -1,5 +1,7 @@
 'use client'
 
+import { useI18n } from '@/components/LangProvider'
+
 import { useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
@@ -10,6 +12,7 @@ interface Props {
 }
 
 export default function AvatarUpload({ email, currentUrl, nickname }: Props) {
+  const { t } = useI18n()
   const supabase = createClient()
   const inputRef = useRef<HTMLInputElement>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(currentUrl)
@@ -25,7 +28,7 @@ export default function AvatarUpload({ email, currentUrl, nickname }: Props) {
 
     // Validate size (max 2MB)
     if (file.size > 2 * 1024 * 1024) {
-      setError('Foto demasiado grande. Máximo 2MB.')
+      setError(t('av.tooBig'))
       return
     }
 
@@ -68,7 +71,7 @@ export default function AvatarUpload({ email, currentUrl, nickname }: Props) {
       setSuccess(true)
       setTimeout(() => setSuccess(false), 3000)
     } catch (err: any) {
-      setError(err.message ?? 'Erro ao carregar foto.')
+      setError(err.message ?? t('av.errUpload'))
       setPreviewUrl(currentUrl)
     } finally {
       setUploading(false)
@@ -95,7 +98,7 @@ export default function AvatarUpload({ email, currentUrl, nickname }: Props) {
 
       setPreviewUrl(null)
     } catch (err: any) {
-      setError(err.message ?? 'Erro ao remover foto.')
+      setError(err.message ?? t('av.errRemove'))
     } finally {
       setUploading(false)
     }
@@ -109,7 +112,7 @@ export default function AvatarUpload({ email, currentUrl, nickname }: Props) {
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
         className="relative group focus:outline-none"
-        title="Clica para mudar foto"
+        title={t('av.title')}
       >
         {previewUrl ? (
           <img
@@ -157,7 +160,7 @@ export default function AvatarUpload({ email, currentUrl, nickname }: Props) {
           disabled={uploading}
           className="text-xs text-f1red hover:text-red-400 transition-colors disabled:opacity-50"
         >
-          {uploading ? 'A carregar...' : previewUrl ? '📷 Mudar foto' : '📷 Adicionar foto'}
+          {uploading ? t('av.uploading') : previewUrl ? t('av.change') : t('av.add')}
         </button>
         {previewUrl && !uploading && (
           <>
@@ -167,7 +170,7 @@ export default function AvatarUpload({ email, currentUrl, nickname }: Props) {
               onClick={handleRemove}
               className="text-xs text-gray-600 hover:text-red-400 transition-colors"
             >
-              Remover
+              {t('av.remove')}
             </button>
           </>
         )}
@@ -179,11 +182,11 @@ export default function AvatarUpload({ email, currentUrl, nickname }: Props) {
       )}
       {success && (
         <p className="text-xs text-green-400 bg-green-900/20 rounded px-3 py-1">
-          ✅ Foto actualizada!
+          {t('av.updated')}
         </p>
       )}
 
-      <p className="text-xs text-gray-600">JPG, PNG ou WebP · máx. 2MB</p>
+      <p className="text-xs text-gray-600">{t('av.hint')}</p>
     </div>
   )
 }

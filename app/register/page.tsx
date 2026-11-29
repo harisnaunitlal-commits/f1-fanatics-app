@@ -9,7 +9,7 @@ import LanguagePicker from '@/components/LanguagePicker'
 import type { Lang } from '@/lib/i18n'
 
 const DRIVERS = [
-  { value: '', label: 'Selecciona...' },
+  { value: '', label: '__sel__' },
   { value: 'VER', label: 'Max Verstappen (Red Bull)' },
   { value: 'TSU', label: 'Yuki Tsunoda (Red Bull)' },
   { value: 'NOR', label: 'Lando Norris (McLaren)' },
@@ -33,7 +33,7 @@ const DRIVERS = [
 ]
 
 const TEAMS = [
-  { value: '', label: 'Selecciona...' },
+  { value: '', label: '__sel__' },
   { value: 'Red Bull Racing', label: 'Red Bull Racing' },
   { value: 'McLaren', label: 'McLaren' },
   { value: 'Ferrari', label: 'Ferrari' },
@@ -85,7 +85,8 @@ function makeSvgBlob(bg: string, accent: string): Blob {
 }
 
 export default function RegisterPage() {
-  const { lang } = useI18n()
+  const { lang, t } = useI18n()
+  const MONTH_LABELS = t('rg.months').split('|')
   const supabase = createClient()
   const router = useRouter()
   const photoInputRef = useRef<HTMLInputElement>(null)
@@ -129,7 +130,7 @@ export default function RegisterPage() {
     const file = e.target.files?.[0]
     if (!file) return
     if (file.size > 2 * 1024 * 1024) {
-      setError('Foto demasiado grande. Máximo 2MB.')
+      setError(t('av.tooBig'))
       return
     }
     setPhotoFile(file)
@@ -152,43 +153,43 @@ export default function RegisterPage() {
 
     // ── Validations ────────────────────────────────────────────────
     if (!hasPhoto) {
-      setError('A foto de perfil é obrigatória. Escolhe um avatar ou faz upload de uma foto.')
+      setError(t('rg.errPhoto'))
       return
     }
     if (form.password.length < 6) {
-      setError('A password deve ter pelo menos 6 caracteres.')
+      setError(t('rg.errPass'))
       return
     }
     if (!form.nickname.trim()) {
-      setError('O nickname é obrigatório.')
+      setError(t('rg.errNick'))
       return
     }
     if (!form.nome_completo.trim()) {
-      setError('O nome completo é obrigatório.')
+      setError(t('rg.errName'))
       return
     }
     if (!form.cidade.trim()) {
-      setError('A cidade é obrigatória.')
+      setError(t('rg.errCity'))
       return
     }
     if (!form.whatsapp.trim()) {
-      setError('O WhatsApp é obrigatório.')
+      setError(t('rg.errWhats'))
       return
     }
     if (!form.sexo) {
-      setError('O sexo é obrigatório.')
+      setError(t('rg.errSex'))
       return
     }
     if (!form.nasc_dia || !form.nasc_mes || !form.nasc_ano) {
-      setError('A data de nascimento é obrigatória.')
+      setError(t('rg.errBirth'))
       return
     }
     if (!form.piloto_fav) {
-      setError('Selecciona o teu piloto favorito.')
+      setError(t('rg.errDriver'))
       return
     }
     if (!form.equipa_fav) {
-      setError('Selecciona a tua equipa favorita.')
+      setError(t('rg.errTeam'))
       return
     }
 
@@ -253,7 +254,7 @@ export default function RegisterPage() {
     const result = await res.json()
 
     if (!res.ok || result.error) {
-      setError(result.error ?? 'Erro ao criar conta.')
+      setError(result.error ?? t('rg.errCreate'))
       setLoading(false)
       return
     }
@@ -269,9 +270,9 @@ export default function RegisterPage() {
         signInErr.message.toLowerCase().includes('after') ||
         signInErr.message.toLowerCase().includes('rate')
       ) {
-        setError('Conta criada! O Supabase tem um limite de segurança. Aguarda 60 segundos e faz login em "Entrar".')
+        setError(t('rg.errRate'))
       } else {
-        setError('Conta criada com sucesso! Vai a "Entrar" para fazer login com a tua password.')
+        setError(t('rg.errCreated'))
       }
       setLoading(false)
       return
@@ -286,8 +287,8 @@ export default function RegisterPage() {
     return (
       <div className="max-w-lg mx-auto mt-16 text-center">
         <div className="text-6xl mb-4">🏁</div>
-        <h1 className="text-2xl font-bold mb-2">Bem-vindo à Beira F1 Fanatics!</h1>
-        <p className="text-gray-400">Perfil guardado com sucesso. A redirigir...</p>
+        <h1 className="text-2xl font-bold mb-2">{t('rg.welcome')}</h1>
+        <p className="text-gray-400">{t('rg.saved')}</p>
       </div>
     )
   }
@@ -297,9 +298,9 @@ export default function RegisterPage() {
 
   return (
     <div className="max-w-xl mx-auto pb-12">
-      <h1 className="text-3xl font-bold mb-2 mt-8">Registo de Membro</h1>
+      <h1 className="text-3xl font-bold mb-2 mt-8">{t('rg.title')}</h1>
       <p className="text-gray-400 mb-6 text-sm">
-        Cria a tua conta para entrar na liga. Campos com <span className="text-f1red">*</span> são obrigatórios.
+        {t('rg.subA')}<span className="text-f1red">*</span>{t('rg.subB')}
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -307,7 +308,7 @@ export default function RegisterPage() {
         {/* ── FOTO / AVATAR ──────────────────────────────────────── */}
         <div className="card space-y-4">
           <h2 className="font-bold text-f1red">
-            📷 Foto de Perfil <span className="text-f1red">*</span>
+            {t('rg.photo')} <span className="text-f1red">*</span>
           </h2>
 
           {/* Tabs */}
@@ -321,7 +322,7 @@ export default function RegisterPage() {
                   : 'bg-gray-800 text-gray-400 hover:text-white'
               }`}
             >
-              🏎️ Escolher Avatar
+              {t('rg.tabAvatar')}
             </button>
             <button
               type="button"
@@ -332,14 +333,14 @@ export default function RegisterPage() {
                   : 'bg-gray-800 text-gray-400 hover:text-white'
               }`}
             >
-              📸 Upload Foto
+              {t('rg.tabUpload')}
             </button>
           </div>
 
           {/* Preset avatars */}
           {photoTab === 'preset' && (
             <div>
-              <p className="text-xs text-gray-500 mb-3">Escolhe o teu capacete F1:</p>
+              <p className="text-xs text-gray-500 mb-3">{t('rg.pickHelmet')}</p>
               <div className="grid grid-cols-4 gap-3">
                 {PRESET_AVATARS.map(av => (
                   <button
@@ -406,7 +407,7 @@ export default function RegisterPage() {
                   onClick={() => photoInputRef.current?.click()}
                   className="text-xs text-f1red hover:text-red-400 transition-colors"
                 >
-                  {photoPreview ? '📷 Mudar foto' : '📷 Adicionar foto'}
+                  {photoPreview ? t('av.change') : t('av.add')}
                 </button>
                 {photoPreview && (
                   <>
@@ -416,12 +417,12 @@ export default function RegisterPage() {
                       onClick={() => { setPhotoFile(null); setPhotoPreview(null) }}
                       className="text-xs text-gray-600 hover:text-red-400 transition-colors"
                     >
-                      Remover
+                      {t('av.remove')}
                     </button>
                   </>
                 )}
               </div>
-              <p className="text-xs text-gray-600">JPG, PNG ou WebP · máx. 2MB</p>
+              <p className="text-xs text-gray-600">{t('av.hint')}</p>
             </div>
           )}
 
@@ -437,7 +438,7 @@ export default function RegisterPage() {
                   accent={PRESET_AVATARS.find(a => a.id === selectedAvatar)!.accent}
                 />
               </div>
-              ✓ Avatar seleccionado
+              {t('rg.avatarSel')}
             </div>
           )}
         </div>
@@ -449,14 +450,14 @@ export default function RegisterPage() {
 
         {/* ── CONTA ─────────────────────────────────────────────── */}
         <div className="card space-y-4">
-          <h2 className="font-bold text-f1red">🔐 Conta</h2>
+          <h2 className="font-bold text-f1red">{t('rg.account')}</h2>
 
           <div>
-            <label className="label">Email <span className="text-f1red">*</span></label>
+            <label className="label">{t('login.email')} <span className="text-f1red">*</span></label>
             <input
               name="email"
               type="email"
-              placeholder="o.teu@email.com"
+              placeholder={t('login.emailPh')}
               className="input"
               value={form.email}
               onChange={handleChange}
@@ -465,12 +466,12 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="label">Password <span className="text-f1red">*</span></label>
+            <label className="label">{t('login.password')} <span className="text-f1red">*</span></label>
             <div className="relative">
               <input
                 name="password"
                 type={showPassword ? 'text' : 'password'}
-                placeholder="Mínimo 6 caracteres"
+                placeholder={t('rg.passMin')}
                 className="input pr-10"
                 value={form.password}
                 onChange={handleChange}
@@ -490,26 +491,26 @@ export default function RegisterPage() {
 
         {/* ── PERFIL ────────────────────────────────────────────── */}
         <div className="card space-y-4">
-          <h2 className="font-bold text-f1red">👤 Perfil</h2>
+          <h2 className="font-bold text-f1red">{t('rg.profile')}</h2>
 
           <div>
-            <label className="label">Nickname <span className="text-f1red">*</span></label>
+            <label className="label">{t('rg.nickname')} <span className="text-f1red">*</span></label>
             <input
               name="nickname"
-              placeholder="O nome que aparece no ranking"
+              placeholder={t('ep.nicknamePh')}
               className="input"
               value={form.nickname}
               onChange={handleChange}
               required
             />
-            <p className="text-[11px] text-gray-600 mt-1">Este é o teu nome público na liga.</p>
+            <p className="text-[11px] text-gray-600 mt-1">{t('rg.nickHelp')}</p>
           </div>
 
           <div>
-            <label className="label">Nome completo <span className="text-f1red">*</span></label>
+            <label className="label">{t('rg.fullName')} <span className="text-f1red">*</span></label>
             <input
               name="nome_completo"
-              placeholder="Nome e apelido"
+              placeholder={t('ep.fullNamePh')}
               className="input"
               value={form.nome_completo}
               onChange={handleChange}
@@ -518,7 +519,7 @@ export default function RegisterPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="label">Cidade <span className="text-f1red">*</span></label>
+              <label className="label">{t('rg.city')} <span className="text-f1red">*</span></label>
               <input
                 name="cidade"
                 placeholder="Beira"
@@ -528,10 +529,10 @@ export default function RegisterPage() {
               />
             </div>
             <div>
-              <label className="label">País <span className="text-f1red">*</span></label>
+              <label className="label">{t('rg.country')} <span className="text-f1red">*</span></label>
               <input
                 name="pais"
-                placeholder="Moçambique"
+                placeholder={t('ep.countryPh')}
                 className="input"
                 value={form.pais}
                 onChange={handleChange}
@@ -542,7 +543,7 @@ export default function RegisterPage() {
           <div>
             <label className="label">
               WhatsApp <span className="text-f1red">*</span>
-              <span className="text-gray-500 font-normal text-xs ml-1">(com código do país)</span>
+              <span className="text-gray-500 font-normal text-xs ml-1">{t('ep.countryCode')}</span>
             </label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm select-none">📱</span>
@@ -555,18 +556,18 @@ export default function RegisterPage() {
                 onChange={handleChange}
               />
             </div>
-            <p className="text-[11px] text-gray-600 mt-1">Usado para avisos e grupo do WhatsApp da liga.</p>
+            <p className="text-[11px] text-gray-600 mt-1">{t('rg.whatsHelp')}</p>
           </div>
 
           {/* Sexo */}
           <div>
-            <label className="label">Sexo <span className="text-f1red">*</span></label>
+            <label className="label">{t('rg.sex')} <span className="text-f1red">*</span></label>
             <div className="grid grid-cols-2 gap-2">
               {[
-                { value: 'M',                  label: '♂ Masculino' },
-                { value: 'F',                  label: '♀ Feminino' },
-                { value: 'outro',              label: '⚧ Outro' },
-                { value: 'prefiro_nao_dizer',  label: '🔒 Prefiro não dizer' },
+                { value: 'M',                  label: t('rg.sexM') },
+                { value: 'F',                  label: t('rg.sexF') },
+                { value: 'outro',              label: t('rg.sexO') },
+                { value: 'prefiro_nao_dizer',  label: t('rg.sexN') },
               ].map(opt => (
                 <button
                   key={opt.value}
@@ -587,7 +588,7 @@ export default function RegisterPage() {
 
           {/* Data de nascimento */}
           <div>
-            <label className="label">Data de Nascimento <span className="text-f1red">*</span></label>
+            <label className="label">{t('rg.birth')} <span className="text-f1red">*</span></label>
             <div className="grid grid-cols-3 gap-2">
               <select
                 name="nasc_dia"
@@ -595,7 +596,7 @@ export default function RegisterPage() {
                 value={form.nasc_dia}
                 onChange={handleChange}
               >
-                <option value="">Dia</option>
+                <option value="">{t('rg.day')}</option>
                 {Array.from({ length: 31 }, (_, i) => i + 1).map(d => (
                   <option key={d} value={d}>{d}</option>
                 ))}
@@ -606,9 +607,9 @@ export default function RegisterPage() {
                 value={form.nasc_mes}
                 onChange={handleChange}
               >
-                <option value="">Mês</option>
-                {MESES.map(m => (
-                  <option key={m} value={m}>{m}</option>
+                <option value="">{t('rg.month')}</option>
+                {MESES.map((m, mi) => (
+                  <option key={m} value={m}>{MONTH_LABELS[mi] ?? m}</option>
                 ))}
               </select>
               <select
@@ -617,13 +618,13 @@ export default function RegisterPage() {
                 value={form.nasc_ano}
                 onChange={handleChange}
               >
-                <option value="">Ano</option>
+                <option value="">{t('rg.year')}</option>
                 {anos.map(y => (
                   <option key={y} value={y}>{y}</option>
                 ))}
               </select>
             </div>
-            <p className="text-[11px] text-gray-600 mt-1">Usada para enviar parabéns no teu aniversário! 🎂</p>
+            <p className="text-[11px] text-gray-600 mt-1">{t('rg.birthHelp')}</p>
           </div>
         </div>
 
@@ -633,7 +634,7 @@ export default function RegisterPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="label">Piloto favorito <span className="text-f1red">*</span></label>
+              <label className="label">{t('rg.favDriver')} <span className="text-f1red">*</span></label>
               <select
                 name="piloto_fav"
                 className="input"
@@ -641,71 +642,70 @@ export default function RegisterPage() {
                 onChange={handleChange}
               >
                 {DRIVERS.map(d => (
-                  <option key={d.value} value={d.value}>{d.label}</option>
+                  <option key={d.value} value={d.value}>{d.label === '__sel__' ? t('pf.select') : d.label}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="label">Equipa favorita <span className="text-f1red">*</span></label>
+              <label className="label">{t('rg.favTeam')} <span className="text-f1red">*</span></label>
               <select
                 name="equipa_fav"
                 className="input"
                 value={form.equipa_fav}
                 onChange={handleChange}
               >
-                {TEAMS.map(t => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
+                {TEAMS.map(tm => (
+                  <option key={tm.value} value={tm.value}>{tm.label === '__sel__' ? t('pf.select') : tm.label}</option>
                 ))}
               </select>
             </div>
           </div>
 
           <div className="bg-yellow-900/20 border border-yellow-700/30 rounded-lg px-3 py-2.5">
-            <p className="text-xs text-green-400 font-bold mb-0.5">✅ Para começar basta o F1 Play</p>
+            <p className="text-xs text-green-400 font-bold mb-0.5">{t('rg.f1Title')}</p>
             <p className="text-xs text-yellow-300/80">
-              O F1 Fantasy e o F1 Predict são <span className="font-bold">opcionais</span> — podes preencher mais tarde, no teu perfil.
-              Se já jogas, copia o nome <span className="font-bold">exactamente como aparece</span> no site da F1 (se o mudares lá, actualiza aqui, senão os pontos não são contabilizados).
+              {t('rg.f1Body')}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="label">
-                Nick F1 Fantasy
-                <span className="text-gray-500 font-normal text-xs ml-1">(opcional)</span>
+                {t('rg.nickFantasy')}
+                <span className="text-gray-500 font-normal text-xs ml-1">{t('ep.optional')}</span>
               </label>
               <input
                 name="fantasy_nick"
-                placeholder="Nome exacto no site Fantasy"
+                placeholder={t('rg.fantasyPh')}
                 className="input"
                 value={form.fantasy_nick}
                 onChange={handleChange}
               />
-              <p className="text-[11px] text-gray-600 mt-1">ex: "ABx Racing"</p>
+              <p className="text-[11px] text-gray-600 mt-1">{t('rg.exFantasy')}</p>
               <F1LeagueHelp which="fantasy" />
             </div>
             <div>
               <label className="label">
-                Nick F1 Predict
-                <span className="text-gray-500 font-normal text-xs ml-1">(opcional)</span>
+                {t('rg.nickPredict')}
+                <span className="text-gray-500 font-normal text-xs ml-1">{t('ep.optional')}</span>
               </label>
               <input
                 name="predict_nick"
-                placeholder="Nome exacto no site Predict"
+                placeholder={t('rg.predictPh')}
                 className="input"
                 value={form.predict_nick}
                 onChange={handleChange}
               />
-              <p className="text-[11px] text-gray-600 mt-1">ex: "VirgoF1"</p>
+              <p className="text-[11px] text-gray-600 mt-1">{t('rg.exPredict')}</p>
               <F1LeagueHelp which="predict" />
             </div>
           </div>
 
           <div>
-            <label className="label">Bio <span className="text-gray-600 font-normal text-xs">(opcional)</span></label>
+            <label className="label">{t('ep.bio')} <span className="text-gray-600 font-normal text-xs">{t('ep.optional')}</span></label>
             <textarea
               name="bio"
-              placeholder="Conta algo sobre ti e a tua paixão pela F1..."
+              placeholder={t('rg.bioPh')}
               className="input resize-none h-20"
               value={form.bio}
               onChange={handleChange}
@@ -726,16 +726,16 @@ export default function RegisterPage() {
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
               </svg>
-              A criar conta...
+              {t('rg.creating')}
             </span>
           ) : (
-            '🏁 Criar conta e entrar'
+            t('rg.create')
           )}
         </button>
 
         <p className="text-center text-sm text-gray-500">
-          Já tens conta?{' '}
-          <a href="/auth/login" className="text-f1red underline">Entrar</a>
+          {t('rg.haveAccount')}{' '}
+          <a href="/auth/login" className="text-f1red underline">{t('login.submit')}</a>
         </p>
       </form>
     </div>

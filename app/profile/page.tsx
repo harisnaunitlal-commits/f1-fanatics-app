@@ -5,8 +5,11 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import SignOutButton from './SignOutButton'
 import AvatarUpload from '@/components/AvatarUpload'
+import { getT } from '@/lib/i18n/server'
+import { gpName, LOCALE } from '@/lib/i18n'
 
 export default async function ProfilePage() {
+  const { t, lang } = await getT()
   const supabase = await createClient()
   const {
     data: { user },
@@ -55,7 +58,7 @@ export default async function ProfilePage() {
         </div>
         <div className="flex gap-2 self-start">
           <Link href="/profile/edit" className="btn-secondary text-sm py-2 px-4">
-            ✏️ Editar perfil
+            {t('pr.edit')}
           </Link>
           <SignOutButton />
         </div>
@@ -64,44 +67,44 @@ export default async function ProfilePage() {
       <div className="grid grid-cols-3 gap-4 mb-8">
         <div className="card text-center">
           <div className="text-3xl font-black text-f1red">{totalPlay}</div>
-          <div className="text-xs text-gray-500 mt-1">Pontos F1 Play</div>
+          <div className="text-xs text-gray-500 mt-1">{t('pr.playPts')}</div>
         </div>
         <div className="card text-center">
           <div className="text-3xl font-black text-f1red">{gpsPlayed}</div>
-          <div className="text-xs text-gray-500 mt-1">GPs participados</div>
+          <div className="text-xs text-gray-500 mt-1">{t('pr.gpsPlayed')}</div>
         </div>
         <div className="card text-center">
           <div className="text-3xl font-black text-f1red">
             {gpsPlayed > 0 ? (totalPlay / gpsPlayed).toFixed(1) : '—'}
           </div>
-          <div className="text-xs text-gray-500 mt-1">Média por GP</div>
+          <div className="text-xs text-gray-500 mt-1">{t('pr.avg')}</div>
         </div>
       </div>
 
       <div className="card mb-6">
-        <h2 className="font-bold mb-4">Detalhes do perfil</h2>
+        <h2 className="font-bold mb-4">{t('pr.details')}</h2>
         <div className="grid grid-cols-2 gap-y-3 text-sm">
           {member.piloto_fav && (
             <>
-              <span className="text-gray-500">Piloto favorito</span>
+              <span className="text-gray-500">{t('pr.favDriver')}</span>
               <span>{member.piloto_fav}</span>
             </>
           )}
           {member.equipa_fav && (
             <>
-              <span className="text-gray-500">Equipa favorita</span>
+              <span className="text-gray-500">{t('pr.favTeam')}</span>
               <span>{member.equipa_fav}</span>
             </>
           )}
           {member.fantasy_nick && (
             <>
-              <span className="text-gray-500">Nick Fantasy</span>
+              <span className="text-gray-500">{t('pr.nickFantasy')}</span>
               <span className="font-mono text-xs">{member.fantasy_nick}</span>
             </>
           )}
           {member.predict_nick && (
             <>
-              <span className="text-gray-500">Nick Predict</span>
+              <span className="text-gray-500">{t('pr.nickPredict')}</span>
               <span className="font-mono text-xs">{member.predict_nick}</span>
             </>
           )}
@@ -122,15 +125,15 @@ export default async function ProfilePage() {
           )}
           {member.cidade && (
             <>
-              <span className="text-gray-500">Cidade</span>
+              <span className="text-gray-500">{t('pr.city')}</span>
               <span>
                 {member.cidade}, {member.pais}
               </span>
             </>
           )}
-          <span className="text-gray-500">Membro desde</span>
+          <span className="text-gray-500">{t('pr.memberSince')}</span>
           <span>
-            {new Date(member.criado_em).toLocaleDateString('pt-MZ', {
+            {new Date(member.criado_em).toLocaleDateString(LOCALE[lang], {
               month: 'long',
               year: 'numeric',
             })}
@@ -140,7 +143,7 @@ export default async function ProfilePage() {
 
       {playScores && playScores.length > 0 && (
         <div className="card">
-          <h2 className="font-bold mb-4">Histórico F1 Play</h2>
+          <h2 className="font-bold mb-4">{t('pr.history')}</h2>
           <div className="space-y-2">
             {playScores.map((s: any) => {
               const gp = s.gp_calendar as {
@@ -152,7 +155,7 @@ export default async function ProfilePage() {
               return (
                 <div key={s.gp_id} className="flex items-center justify-between">
                   <span className="text-gray-400 text-sm">
-                    {gp?.emoji_bandeira} R{String(gp?.round ?? 0).padStart(2, '0')} {gp?.nome}
+                    {gp?.emoji_bandeira} R{String(gp?.round ?? 0).padStart(2, '0')} {gpName(lang, gp?.nome)}
                   </span>
                   <span
                     className={`font-bold ${
@@ -163,7 +166,7 @@ export default async function ProfilePage() {
                           : 'text-gray-400'
                     }`}
                   >
-                    {s.total} pts
+                    {t('pr.pts', { n: s.total })}
                   </span>
                 </div>
               )

@@ -3,12 +3,15 @@ export const dynamic = 'force-dynamic'
 import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import { getT } from '@/lib/i18n/server'
+import { gpName } from '@/lib/i18n'
 
 export default async function PlayerProfilePage({
   params,
 }: {
   params: { nickname: string }
 }) {
+  const { t, lang } = await getT()
   const nickname = decodeURIComponent(params.nickname)
   const supabase = await createClient()
 
@@ -59,7 +62,7 @@ export default async function PlayerProfilePage({
 
   return (
     <div className="space-y-8 max-w-2xl mx-auto">
-      <Link href="/ranking" className="text-gray-500 text-sm hover:text-gray-300">← Ranking</Link>
+      <Link href="/ranking" className="text-gray-500 text-sm hover:text-gray-300">{t('pl.back')}</Link>
 
       {/* Header */}
       <div className="flex items-center gap-5">
@@ -87,33 +90,33 @@ export default async function PlayerProfilePage({
           <div className="card text-center">
             <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">F1 Play</div>
             <div className="text-2xl font-black text-white">{playTotal}</div>
-            <div className="text-xs text-gray-500">pontos</div>
+            <div className="text-xs text-gray-500">{t('pl.points')}</div>
           </div>
           <div className="card text-center">
             <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">Fantasy</div>
             <div className="text-2xl font-black text-white">
               {latestFantasy?.pontos_acum ?? '—'}
             </div>
-            <div className="text-xs text-gray-500">acumulado</div>
+            <div className="text-xs text-gray-500">{t('pl.accum')}</div>
           </div>
           <div className="card text-center">
             <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">Predict</div>
             <div className="text-2xl font-black text-white">
               {latestPredict?.pontos_acum ?? '—'}
             </div>
-            <div className="text-xs text-gray-500">acumulado</div>
+            <div className="text-xs text-gray-500">{t('pl.accum')}</div>
           </div>
         </div>
       )}
 
       {globalRanking && (
         <div className="card text-center">
-          <div className="text-xs text-gray-500 uppercase tracking-wider mb-2">Global Score</div>
+          <div className="text-xs text-gray-500 uppercase tracking-wider mb-2">{t('pl.globalScore')}</div>
           <div className="text-5xl font-black text-f1red">
             {globalRanking.global_score?.toFixed(1)}
           </div>
           <div className="text-xs text-gray-500 mt-1">
-            {globalRanking.n_ligas} liga{globalRanking.n_ligas !== 1 ? 's' : ''}
+            {t(globalRanking.n_ligas !== 1 ? 'rk.nLeaguesPl' : 'rk.nLeagues', { n: globalRanking.n_ligas })}
           </div>
         </div>
       )}
@@ -121,7 +124,7 @@ export default async function PlayerProfilePage({
       {/* Play history */}
       {playScores && playScores.length > 0 && (
         <div>
-          <h2 className="font-bold mb-3 text-gray-300">F1 Play — por corrida</h2>
+          <h2 className="font-bold mb-3 text-gray-300">{t('pl.perRace')}</h2>
           <div className="space-y-1">
             {playScores.map((s: any) => {
               const gp = s.gp_calendar as {
@@ -136,12 +139,12 @@ export default async function PlayerProfilePage({
                   className="flex items-center justify-between rounded-lg px-3 py-2 bg-f1dark border border-gray-800"
                 >
                   <span className="text-sm text-gray-300">
-                    {gp?.emoji_bandeira} R{String(gp?.round).padStart(2, '0')} {gp?.nome}
+                    {gp?.emoji_bandeira} R{String(gp?.round).padStart(2, '0')} {gpName(lang, gp?.nome)}
                   </span>
                   {s.participou ? (
                     <span className="font-bold text-white">{s.total}</span>
                   ) : (
-                    <span className="text-gray-600 text-sm">não participou</span>
+                    <span className="text-gray-600 text-sm">{t('pl.didNotPlay')}</span>
                   )}
                 </div>
               )
@@ -153,7 +156,7 @@ export default async function PlayerProfilePage({
       {/* Bio */}
       {member.bio && (
         <div>
-          <h2 className="font-bold mb-2 text-gray-300">Bio</h2>
+          <h2 className="font-bold mb-2 text-gray-300">{t('pl.bio')}</h2>
           <p className="text-gray-400 text-sm leading-relaxed">{member.bio}</p>
         </div>
       )}
@@ -163,13 +166,13 @@ export default async function PlayerProfilePage({
         <div className="flex gap-4">
           {member.piloto_fav && (
             <div className="card flex-1 text-center">
-              <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">Piloto fav</div>
+              <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">{t('pl.favDriverShort')}</div>
               <div className="font-bold">{member.piloto_fav}</div>
             </div>
           )}
           {member.equipa_fav && (
             <div className="card flex-1 text-center">
-              <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">Equipa fav</div>
+              <div className="text-xs text-gray-500 uppercase tracking-wider mb-1">{t('pl.favTeamShort')}</div>
               <div className="font-bold">{member.equipa_fav}</div>
             </div>
           )}

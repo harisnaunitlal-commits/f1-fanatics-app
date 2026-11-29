@@ -2,9 +2,11 @@
 
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
+import { useI18n } from '@/components/LangProvider'
 
 export default function SignOutButton() {
   const router = useRouter()
+  const { t } = useI18n()
   const supabase = createClient()
 
   async function signOut() {
@@ -15,7 +17,7 @@ export default function SignOutButton() {
 
   return (
     <button onClick={signOut} className="btn-secondary text-sm py-2 px-4">
-      Sair
+      {t('pr.signOut')}
     </button>
   )
 }
