@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { getDriverPhoto } from '@/lib/gp-questions'
+import { useI18n } from '@/components/LangProvider'
 
 interface PollOption { code: string; name: string; team: string; colour: string; pts: number }
 interface PollData {
@@ -11,9 +12,10 @@ interface PollData {
 }
 
 function Countdown({ ms }: { ms: number }) {
+  const { t } = useI18n()
   const s = Math.max(0, Math.floor(ms / 1000))
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60
-  const units = [{ v: d, l: 'DIAS' }, { v: h, l: 'HRS' }, { v: m, l: 'MIN' }, { v: sec, l: 'SEG' }]
+  const units = [{ v: d, l: t('pf.days') }, { v: h, l: t('pf.hours') }, { v: m, l: t('pf.minutes') }, { v: sec, l: t('pf.seconds') }]
   return (
     <div className="flex items-center gap-1.5">
       {units.map((u, i) => (
@@ -31,6 +33,7 @@ function Countdown({ ms }: { ms: number }) {
 
 // A light-hearted poll on the home page: pick the runner-up of the drivers' championship. Editable until it closes.
 export default function FunPoll({ slug = 'segundo-lugar-2026' }: { slug?: string }) {
+  const { t } = useI18n()
   const [data, setData] = useState<PollData | null>(null)
   const [skew, setSkew] = useState(0)
   const [now, setNow] = useState(() => Date.now())
@@ -54,14 +57,14 @@ export default function FunPoll({ slug = 'segundo-lugar-2026' }: { slug?: string
 
   async function vote(code: string) {
     if (closed || busy) return
-    if (data && !data.loggedIn) { setErr('Faz login para votar.'); return }
+    if (data && !data.loggedIn) { setErr(t('fp.loginToVote')); return }
     setBusy(code); setErr('')
     try {
       const r = await fetch('/api/fun-poll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, choice: code }) })
       const j = await r.json()
-      if (!r.ok) setErr(j.error ?? 'Não foi possível guardar o voto.')
+      if (!r.ok) setErr(j.error ?? t('fp.errSave'))
       else apply({ ...j, loggedIn: true })
-    } catch { setErr('Sem ligação — tenta de novo.') }
+    } catch { setErr(t('fp.errNet')) }
     setBusy(null)
   }
 
@@ -69,17 +72,17 @@ export default function FunPoll({ slug = 'segundo-lugar-2026' }: { slug?: string
     <div className="relative overflow-hidden rounded-2xl border border-purple-400/40 bg-gradient-to-br from-purple-900/30 via-gray-900 to-gray-900 p-5 space-y-4">
       <div className="flex items-start gap-3 flex-wrap">
         <div className="min-w-0 w-full sm:w-auto sm:flex-1">
-          <span className="inline-block text-[10px] font-black tracking-widest rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/50 px-2.5 py-0.5 mb-2">🎲 SÓ POR BRINCADEIRA</span>
+          <span className="inline-block text-[10px] font-black tracking-widest rounded-full bg-purple-500/25 text-purple-200 border border-purple-400/50 px-2.5 py-0.5 mb-2">{t('fp.badge')}</span>
           <h2 className="text-xl font-black leading-tight">{data.title}</h2>
           <p className="text-sm text-gray-400 mt-0.5">{data.question}</p>
         </div>
         {!closed && (
           <div className="shrink-0 w-full sm:w-auto">
-            <p className="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Fecha no arranque do GP do México</p>
+            <p className="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">{t('fp.closesAt')}</p>
             <Countdown ms={left} />
           </div>
         )}
-        {closed && <span className="shrink-0 text-xs font-black px-3 py-1 rounded-full bg-gray-700 text-gray-200">{data.result ? '🏁 RESULTADO' : '🔒 VOTAÇÕES ENCERRADAS'}</span>}
+        {closed && <span className="shrink-0 text-xs font-black px-3 py-1 rounded-full bg-gray-700 text-gray-200">{data.result ? t('fp.result') : t('fp.votingClosed')}</span>}
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -101,15 +104,15 @@ export default function FunPoll({ slug = 'segundo-lugar-2026' }: { slug?: string
                   <div className="font-black text-lg leading-none">{o.code}</div>
                   <div className="text-[10px] text-gray-300 leading-tight">{o.name}</div>
                 </div>
-                {mine && <span className="absolute top-1.5 right-1.5 text-[10px] font-black bg-green-500 text-black rounded-full px-2 py-0.5">O TEU VOTO</span>}
-                {win && <span className="absolute top-1.5 left-1.5 text-[10px] font-black bg-yellow-400 text-black rounded-full px-2 py-0.5">🥈 2.º</span>}
+                {mine && <span className="absolute top-1.5 right-1.5 text-[10px] font-black bg-green-500 text-black rounded-full px-2 py-0.5">{t('fp.yourVote')}</span>}
+                {win && <span className="absolute top-1.5 left-1.5 text-[10px] font-black bg-yellow-400 text-black rounded-full px-2 py-0.5">{t('fp.second')}</span>}
               </div>
               <div className="px-2.5 py-2 space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] text-gray-400"><span>{o.team}</span><span className="tabular-nums font-bold text-gray-200">{o.pts} pts</span></div>
                 {(data.mine || closed) && (
                   <div>
                     <div className="h-1.5 rounded-full bg-white/10 overflow-hidden"><div className="h-full rounded-full" style={{ width: `${(n / max) * 100}%`, background: o.colour }} /></div>
-                    <div className="text-[10px] text-gray-400 mt-0.5 tabular-nums">{n} {n === 1 ? 'voto' : 'votos'} · {pct}%</div>
+                    <div className="text-[10px] text-gray-400 mt-0.5 tabular-nums">{n} {n === 1 ? t('fp.vote') : t('fp.votes')} · {pct}%</div>
                   </div>
                 )}
               </div>
@@ -120,10 +123,10 @@ export default function FunPoll({ slug = 'segundo-lugar-2026' }: { slug?: string
 
       <div className="text-xs text-gray-400 space-y-1">
         {err && <p className="text-red-400 font-semibold">⚠️ {err}</p>}
-        {!closed && !data.mine && <p>👆 Toca num piloto para votar. <b className="text-gray-300">Podes mudar de ideias até ao arranque da corrida.</b></p>}
-        {!closed && data.mine && <p>✅ Voto guardado. Mudaste de ideias? Toca noutro piloto até ao arranque do GP do México. <span className="text-gray-500">({data.total} {data.total === 1 ? 'voto' : 'votos'} até agora)</span></p>}
-        {closed && !data.result && <p>Os resultados saem quando o campeonato terminar (Abu Dhabi, 6 Dez).</p>}
-        {data.result && <p className="text-yellow-300 font-bold">🥈 Segundo classificado: {data.options.find(o => o.code === data.result)?.name}. {data.voters?.[data.result]?.length ? `Acertaram: ${data.voters[data.result].join(', ')}.` : 'Ninguém acertou!'}</p>}
+        {!closed && !data.mine && <p>{t('fp.tapToVote')} <b className="text-gray-300">{t('fp.canChange')}</b></p>}
+        {!closed && data.mine && <p>{t('fp.saved')} <span className="text-gray-500">{t('fp.soFar', { n: data.total, w: data.total === 1 ? t('fp.vote') : t('fp.votes') })}</span></p>}
+        {closed && !data.result && <p>{t('fp.resultsLater')}</p>}
+        {data.result && <p className="text-yellow-300 font-bold">{t('fp.runnerUp', { name: data.options.find(o => o.code === data.result)?.name ?? '' })}{data.voters?.[data.result]?.length ? t('fp.hit', { list: data.voters[data.result].join(', ') }) : t('fp.nobody')}</p>}
         <p className="text-gray-500">{data.note}</p>
       </div>
 
@@ -132,9 +135,9 @@ export default function FunPoll({ slug = 'segundo-lugar-2026' }: { slug?: string
           {data.options.map(o => (
             <div key={o.code}>
               <button type="button" onClick={() => setOpen(open === o.code ? null : o.code)} className="text-[11px] text-purple-300 underline underline-offset-2">
-                {open === o.code ? 'Esconder' : 'Ver'} quem votou em {o.code} ({data.voters?.[o.code]?.length ?? 0})
+                {open === o.code ? t('fp.hide') : t('fp.show')} {t('fp.whoVoted', { code: o.code, n: data.voters?.[o.code]?.length ?? 0 })}
               </button>
-              {open === o.code && <p className="text-xs text-gray-300 mt-0.5">{data.voters?.[o.code]?.length ? data.voters[o.code].join(', ') : 'Ninguém.'}</p>}
+              {open === o.code && <p className="text-xs text-gray-300 mt-0.5">{data.voters?.[o.code]?.length ? data.voters[o.code].join(', ') : t('fp.noone')}</p>}
             </div>
           ))}
         </div>

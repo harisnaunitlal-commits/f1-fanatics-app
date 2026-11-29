@@ -1,9 +1,11 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { getDeadlineCountdown, isDeadlinePassed } from '@/lib/scoring'
+import { getDeadlineCountdown } from '@/lib/scoring'
+import { useI18n } from '@/components/LangProvider'
 
 export function MiniCountdown({ deadline }: { deadline: string }) {
+  const { t } = useI18n()
   const [cd, setCd] = useState(getDeadlineCountdown(deadline))
 
   useEffect(() => {
@@ -18,10 +20,10 @@ export function MiniCountdown({ deadline }: { deadline: string }) {
   return (
     <div className="mt-3 flex items-center justify-end gap-1.5">
       {[
-        { value: cd.days,    label: 'DIAS' },
-        { value: cd.hours,   label: 'HRS'  },
-        { value: cd.minutes, label: 'MIN'  },
-        { value: cd.seconds, label: 'SEG'  },
+        { value: cd.days,    label: t('pf.days') },
+        { value: cd.hours,   label: t('pf.hours') },
+        { value: cd.minutes, label: t('pf.minutes') },
+        { value: cd.seconds, label: t('pf.seconds') },
       ].map((unit, idx) => (
         <div key={unit.label} className="flex items-center gap-1.5">
           {idx > 0 && (

@@ -148,7 +148,7 @@ export default function Navbar() {
         <div className="hidden md:flex items-center gap-2">
           {nav.map(n => (
             <Link key={n.href} href={n.href}
-              className={`text-sm font-medium px-4 py-1.5 rounded-lg transition-colors ${
+              className={`text-sm font-medium whitespace-nowrap px-3 lg:px-4 py-1.5 rounded-lg transition-colors ${
                 pathname === n.href || (n.href !== '/' && pathname.startsWith(n.href))
                   ? 'bg-f1red text-white'
                   : 'bg-f1gray text-gray-300 hover:bg-f1red/80 hover:text-white'
@@ -158,7 +158,7 @@ export default function Navbar() {
           ))}
           {member?.is_admin && (
             <Link href="/admin"
-              className={`text-sm font-medium px-4 py-1.5 rounded-lg transition-colors ${
+              className={`text-sm font-medium whitespace-nowrap px-3 lg:px-4 py-1.5 rounded-lg transition-colors ${
                 pathname.startsWith('/admin')
                   ? 'bg-f1red text-white'
                   : 'bg-f1gray text-gray-300 hover:bg-f1red/80 hover:text-white'
@@ -226,7 +226,7 @@ export default function Navbar() {
         <div className="md:hidden border-t border-f1gray bg-f1dark px-4 py-3 flex flex-wrap gap-2">
           {nav.map(n => (
             <Link key={n.href} href={n.href} onClick={() => setMenuOpen(false)}
-              className={`text-sm font-medium px-4 py-1.5 rounded-lg transition-colors ${
+              className={`text-sm font-medium whitespace-nowrap px-3 lg:px-4 py-1.5 rounded-lg transition-colors ${
                 pathname === n.href || (n.href !== '/' && pathname.startsWith(n.href))
                   ? 'bg-f1red text-white'
                   : 'bg-f1gray text-gray-300'
@@ -234,7 +234,7 @@ export default function Navbar() {
           ))}
           {member?.is_admin && (
             <Link href="/admin" onClick={() => setMenuOpen(false)}
-              className={`text-sm font-medium px-4 py-1.5 rounded-lg transition-colors ${
+              className={`text-sm font-medium whitespace-nowrap px-3 lg:px-4 py-1.5 rounded-lg transition-colors ${
                 pathname.startsWith('/admin') ? 'bg-f1red text-white' : 'bg-f1gray text-gray-300'
               }`}>{t('nav.admin')}</Link>
           )}

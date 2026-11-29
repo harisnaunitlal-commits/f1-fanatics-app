@@ -1,6 +1,10 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import { useI18n } from '@/components/LangProvider'
+import type { Key, Vars } from '@/lib/i18n'
+
+type TFn = (key: Key, vars?: Vars) => string
 
 type SessionDef = {
   key: string
@@ -23,26 +27,26 @@ type ResultRow = {
 const MZ_OFFSET_MIN = -120 // Africa/Maputo = UTC+2, sem hora de verão
 
 // Times render in the viewer's own timezone; the header says which one it is.
-function viewerTzLabel(): string {
-  if (new Date().getTimezoneOffset() === MZ_OFFSET_MIN) return 'hora Moçambique'
+function viewerTzLabel(t: TFn): string {
+  if (new Date().getTimezoneOffset() === MZ_OFFSET_MIN) return t('gw.tzMz')
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? ''
   const city = tz.split('/').pop()?.replace(/_/g, ' ')
-  return city ? `hora local · ${city}` : 'hora local'
+  return city ? t('gw.tzLocalCity', { city }) : t('gw.tzLocal')
 }
 
-function fmt24(utcStr: string): string {
-  return new Date(utcStr).toLocaleTimeString('pt', { hour: '2-digit', minute: '2-digit', hour12: false })
+function fmt24(utcStr: string, locale: string): string {
+  return new Date(utcStr).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false })
 }
 
 function localDateStr(utcStr: string): string {
   return new Date(utcStr).toLocaleDateString('en-CA')
 }
 
-function fmtDayHeader(utcStr: string): string {
+function fmtDayHeader(utcStr: string, locale: string): string {
   const d = new Date(utcStr)
-  const weekday = d.toLocaleDateString('pt', { weekday: 'long' })
-  const day   = d.toLocaleDateString('pt', { day: 'numeric' })
-  const month = d.toLocaleDateString('pt', { month: 'short' }).replace('.', '')
+  const weekday = d.toLocaleDateString(locale, { weekday: 'long' })
+  const day   = d.toLocaleDateString(locale, { day: 'numeric' })
+  const month = d.toLocaleDateString(locale, { month: 'short' }).replace('.', '')
   return `${weekday.charAt(0).toUpperCase() + weekday.slice(1)}, ${day} ${month.charAt(0).toUpperCase() + month.slice(1)}`
 }
 
@@ -64,21 +68,21 @@ function countdownTo(utcStr: string, now: Date) {
 
 function buildSessions(
   fp1: string | null, fp2: string | null, fp3: string | null,
-  qual: string | null, race: string | null, isSprint: boolean
+  qual: string | null, race: string | null, isSprint: boolean, gpLabel: string
 ): SessionDef[] {
   if (isSprint) return [
     { key: 'fp1',         label: 'Practice 1',        startUtc: fp1,  durationMin: 60,  type: 'fp1' },
     { key: 'sprint_qual', label: 'Sprint Qualifying', startUtc: fp2,  durationMin: 60,  type: 'sprint_qual' },
     { key: 'sprint_race', label: 'Sprint',            startUtc: fp3,  durationMin: 45,  type: 'sprint_race' },
     { key: 'qual',        label: 'Qualifying',        startUtc: qual, durationMin: 60,  type: 'qual' },
-    { key: 'race',        label: 'Grande Prémio',     startUtc: race, durationMin: 120, type: 'race' },
+    { key: 'race',        label: gpLabel,     startUtc: race, durationMin: 120, type: 'race' },
   ]
   return [
     { key: 'fp1',  label: 'FP1',          startUtc: fp1,  durationMin: 60,  type: 'fp1' },
     { key: 'fp2',  label: 'FP2',          startUtc: fp2,  durationMin: 60,  type: 'fp2' },
     { key: 'fp3',  label: 'FP3',          startUtc: fp3,  durationMin: 60,  type: 'fp3' },
     { key: 'qual', label: 'Qualifying',   startUtc: qual, durationMin: 60,  type: 'qual' },
-    { key: 'race', label: 'Grande Prémio', startUtc: race, durationMin: 120, type: 'race' },
+    { key: 'race', label: gpLabel, startUtc: race, durationMin: 120, type: 'race' },
   ]
 }
 
@@ -90,6 +94,7 @@ const SESSION_ICON: Record<string, string> = {
 
 // ── Inline results panel ────────────────────────────────────────────────────
 function ResultsPanel({ sessionKey, startUtc, label }: { sessionKey: string; startUtc: string; label: string }) {
+  const { t } = useI18n()
   const [loading, setLoading] = useState(true)
   const [results, setResults] = useState<ResultRow[] | null>(null)
   const [error, setError]     = useState<string | null>(null)
@@ -102,7 +107,7 @@ function ResultsPanel({ sessionKey, startUtc, label }: { sessionKey: string; sta
         if (data.error) setError(data.error)
         else setResults(data.results ?? [])
       })
-      .catch(() => setError('Erro ao carregar resultados.'))
+      .catch(() => setError(t('gw.loadErr')))
       .finally(() => setLoading(false))
   }, [sessionKey, startUtc])
 
@@ -113,19 +118,19 @@ function ResultsPanel({ sessionKey, startUtc, label }: { sessionKey: string; sta
       <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/8"
         style={{ background: 'rgba(255,255,255,0.04)' }}>
         <span className="text-[10px] font-black text-yellow-400 uppercase tracking-widest">
-          📊 Resultados · {label}
+          {t('gw.resTitle', { label })}
         </span>
         <span className="text-[9px] text-gray-600">OpenF1</span>
       </div>
 
       {loading && (
-        <div className="py-4 text-center text-xs text-gray-500 animate-pulse">A carregar...</div>
+        <div className="py-4 text-center text-xs text-gray-500 animate-pulse">{t('gw.loading')}</div>
       )}
       {error && (
         <div className="py-3 px-3 text-xs text-yellow-600">{error}</div>
       )}
       {results && results.length === 0 && (
-        <div className="py-3 px-3 text-xs text-gray-600">Sem dados disponíveis.</div>
+        <div className="py-3 px-3 text-xs text-gray-600">{t('gw.noData')}</div>
       )}
 
       {results && results.length > 0 && (
@@ -168,7 +173,7 @@ function ResultsPanel({ sessionKey, startUtc, label }: { sessionKey: string; sta
             )
           })}
           <div className="px-3 py-1.5 text-[9px] text-gray-700 text-right border-t border-white/5">
-            Fonte: OpenF1 API · openf1.org
+            {t('gw.source')}
           </div>
         </div>
       )}
@@ -190,21 +195,22 @@ export default function GpWeekendSchedule({
   deadlineFantasy?: string | null
   startingGridImage?: string | null
 }) {
+  const { t, locale } = useI18n()
   const [now, setNow]           = useState(new Date())
   const [expanded, setExpanded] = useState<string | null>(null)
-  const [tzLabel, setTzLabel]   = useState('hora Moçambique')
+  const [tzLabel, setTzLabel]   = useState(t('gw.tzMz'))
 
   useEffect(() => {
-    setTzLabel(viewerTzLabel())
-    const t = setInterval(() => setNow(new Date()), 1000)
-    return () => clearInterval(t)
-  }, [])
+    setTzLabel(viewerTzLabel(t))
+    const iv = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(iv)
+  }, [locale])
 
   const toggle = useCallback((key: string) => {
     setExpanded(prev => prev === key ? null : key)
   }, [])
 
-  const sessions = buildSessions(fp1Start, fp2Start, fp3Start, qualifyingStart, raceStart, isSprint)
+  const sessions = buildSessions(fp1Start, fp2Start, fp3Start, qualifyingStart, raceStart, isSprint, t('gw.gp'))
     .filter(s => s.startUtc)
 
   if (sessions.length === 0) return null
@@ -231,7 +237,7 @@ export default function GpWeekendSchedule({
         <div className="flex items-center gap-2 px-4 py-2.5 border-b border-white/10"
           style={{ background: 'rgba(255,255,255,0.04)' }}>
           <span className="text-sm">📅</span>
-          <span className="text-xs font-black text-yellow-400 uppercase tracking-widest">Programa do Fim de Semana</span>
+          <span className="text-xs font-black text-yellow-400 uppercase tracking-widest">{t('gw.title')}</span>
           <span className="ml-auto text-[10px] text-gray-600 font-medium">{tzLabel}</span>
         </div>
 
@@ -246,7 +252,7 @@ export default function GpWeekendSchedule({
               <div className="flex items-center gap-2 px-4 py-2 border-l-2 border-yellow-400/50"
                 style={{ background: 'rgba(250,204,21,0.06)' }}>
                 <span className="text-[11px] font-black uppercase tracking-widest text-yellow-400">
-                  {fmtDayHeader(daySessions[0].startUtc!)}
+                  {fmtDayHeader(daySessions[0].startUtc!, locale)}
                 </span>
               </div>
 
@@ -296,18 +302,18 @@ export default function GpWeekendSchedule({
                         <span className={`truncate ${nameCls}`}>{s.label}</span>
                         {status === 'live' && (
                           <span className="text-[9px] font-black bg-f1red text-white px-2 py-0.5 rounded-full animate-pulse shrink-0">
-                            AO VIVO
+                            {t('gw.live')}
                           </span>
                         )}
                       </div>
                       <div className="flex items-center gap-2 shrink-0" onClick={e => e.stopPropagation()}>
-                        <span className={`tabular-nums ${timeCls}`} onClick={() => isDone && toggle(s.key)}>{fmt24(s.startUtc!)}</span>
+                        <span className={`tabular-nums ${timeCls}`} onClick={() => isDone && toggle(s.key)}>{fmt24(s.startUtc!, locale)}</span>
                         {isDone && (
                           <span
                             className={`text-[10px] font-black px-2 py-0.5 rounded whitespace-nowrap cursor-pointer ${isOpen ? 'bg-gray-700 text-gray-300' : 'bg-f1red text-white'}`}
                             onClick={() => toggle(s.key)}
                           >
-                            {isOpen ? '▲ Fechar' : 'Resultados'}
+                            {isOpen ? t('gw.close') : t('gw.results')}
                           </span>
                         )}
                         {hasGrid && (
@@ -315,7 +321,7 @@ export default function GpWeekendSchedule({
                             className={`text-[10px] font-black px-2 py-0.5 rounded whitespace-nowrap cursor-pointer ${gridOpen ? 'bg-gray-700 text-gray-300' : 'bg-yellow-500 text-black'}`}
                             onClick={() => toggle(gridKey)}
                           >
-                            {gridOpen ? '▲ Fechar' : '🏁 Grelha'}
+                            {gridOpen ? t('gw.close') : t('gw.grid')}
                           </span>
                         )}
                       </div>
@@ -329,9 +335,9 @@ export default function GpWeekendSchedule({
                       <div className="mx-3 mb-2 rounded-xl overflow-hidden border border-yellow-400/20">
                         <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/8"
                           style={{ background: 'rgba(255,255,255,0.04)' }}>
-                          <span className="text-[10px] font-black text-yellow-400 uppercase tracking-widest">🏁 Grelha de Partida</span>
+                          <span className="text-[10px] font-black text-yellow-400 uppercase tracking-widest">{t('gw.gridTitle')}</span>
                         </div>
-                        <img src={startingGridImage!} alt="Grelha de Partida" className="w-full" />
+                        <img src={startingGridImage!} alt={t('gw.gridTitle')} className="w-full" />
                       </div>
                     )}
                   </div>
@@ -352,7 +358,7 @@ export default function GpWeekendSchedule({
             <span className="text-sm">⚠️</span>
             <img src="/logos/f1-fantasy.jpg" alt="F1 Fantasy" className="h-6 w-auto rounded" />
             <img src="/logos/f1-predict.jpg" alt="F1 Predict" className="h-6 w-auto rounded" />
-            <span className="text-sm font-bold text-white">F1 Fantasy &amp; Predict — apostas encerram em:</span>
+            <span className="text-sm font-bold text-white">{t('gw.reminder')}</span>
           </div>
 
           {/* Row 2: Day + Time prominently + countdown */}
@@ -362,7 +368,7 @@ export default function GpWeekendSchedule({
               <div className="rounded-lg px-3 py-1.5 border border-yellow-400/50"
                 style={{ background: 'rgba(250,204,21,0.10)' }}>
                 <span className="text-xs text-yellow-400 font-black uppercase tracking-widest block leading-none">
-                  {new Date(qualDeadline).toLocaleDateString('pt', { weekday: 'long' }).replace(/^\w/, c => c.toUpperCase())}
+                  {new Date(qualDeadline).toLocaleDateString(locale, { weekday: 'long' }).replace(/^\w/, c => c.toUpperCase())}
                 </span>
                 <span className="text-2xl font-black text-white tabular-nums leading-tight">
                   {new Date(qualDeadline).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
@@ -373,8 +379,8 @@ export default function GpWeekendSchedule({
             {/* Countdown digits */}
             <div className="flex items-center gap-1 shrink-0">
               {(qualCd.d > 0
-                ? [{ v: qualCd.d, l: 'DIA' + (qualCd.d !== 1 ? 'S' : '') }, { v: qualCd.h, l: 'HRS' }, { v: qualCd.m, l: 'MIN' }]
-                : [{ v: qualCd.h, l: 'HRS' }, { v: qualCd.m, l: 'MIN' }, { v: qualCd.s, l: 'SEG' }]
+                ? [{ v: qualCd.d, l: qualCd.d !== 1 ? t('pf.days') : t('cd.day') }, { v: qualCd.h, l: t('pf.hours') }, { v: qualCd.m, l: t('pf.minutes') }]
+                : [{ v: qualCd.h, l: t('pf.hours') }, { v: qualCd.m, l: t('pf.minutes') }, { v: qualCd.s, l: t('pf.seconds') }]
               ).map((u, i) => (
                 <div key={u.l} className="flex items-center gap-1">
                   {i > 0 && <span className="text-xs font-black text-gray-500 pb-2.5">:</span>}

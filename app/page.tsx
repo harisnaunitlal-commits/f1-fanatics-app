@@ -8,8 +8,12 @@ import { MiniCountdown } from '@/components/MiniCountdown'
 import { FantasyCountdown } from '@/components/FantasyCountdown'
 import LocalDateTime from '@/components/LocalDateTime'
 import GpWeekendSchedule from '@/components/GpWeekendSchedule'
+import { getT } from '@/lib/i18n/server'
+import { gpName, LOCALE } from '@/lib/i18n'
 
 export default async function HomePage() {
+  const { t, lang } = await getT()
+  const loc = LOCALE[lang]
   const supabase = await createClient()
   const {
     data: { user },
@@ -116,7 +120,7 @@ export default async function HomePage() {
           />
         </div>
         <h1 className="text-3xl font-black tracking-tight mt-1">Beira F1 Fanatics</h1>
-        <p className="text-gray-400 text-sm mt-1">Liga F1 · Beira, Moçambique 🇲🇿</p>
+        <p className="text-gray-400 text-sm mt-1">{t('home.league')}</p>
       </div>
 
       {nextGp && (
@@ -125,11 +129,11 @@ export default async function HomePage() {
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div>
                 <p className="text-f1red font-bold text-sm uppercase tracking-widest mb-2">
-                  Próxima Corrida
+                  {t('home.next')}
                 </p>
                 <h1 className="text-4xl font-black flex items-center gap-3">
-                  <img src={toFlag((nextGp as any).emoji_bandeira)} alt={(nextGp as any).nome} className="h-12 rounded-lg shadow" />
-                  <span>GP {(nextGp as any).nome}</span>
+                  <img src={toFlag((nextGp as any).emoji_bandeira)} alt={gpName(lang, (nextGp as any).nome)} className="h-12 rounded-lg shadow" />
+                  <span>{t('home.gpTitle', { gp: gpName(lang, (nextGp as any).nome) })}</span>
                 </h1>
                 <p className="text-white font-bold text-lg mt-2">
                   {(() => {
@@ -137,11 +141,11 @@ export default async function HomePage() {
                     const fri = new Date(race)
                     fri.setDate(race.getDate() - 2)
                     const tz = 'Africa/Maputo'
-                    const friDay = fri.toLocaleDateString('pt', { day: 'numeric', timeZone: tz })
-                    const sunDay = race.toLocaleDateString('pt', { day: 'numeric', timeZone: tz })
-                    const month = race.toLocaleDateString('pt', { month: 'long', timeZone: tz })
+                    const friDay = fri.toLocaleDateString(loc, { day: 'numeric', timeZone: tz })
+                    const sunDay = race.toLocaleDateString(loc, { day: 'numeric', timeZone: tz })
+                    const month = race.toLocaleDateString(loc, { month: 'long', timeZone: tz })
                     const year = race.getFullYear()
-                    return `${friDay}–${sunDay} de ${month} de ${year}`
+                    return t('home.dateRange', { a: friDay, b: sunDay, m: month, y: year })
                   })()}
                 </p>
               </div>
@@ -154,10 +158,10 @@ export default async function HomePage() {
                         href={`/predict/${(nextGp as any).id}`}
                         className="btn-primary inline-block text-lg px-8 py-4 opacity-90"
                       >
-                        👁️ Ver as minhas respostas
+                        {t('home.viewMine')}
                       </Link>
                     ) : (
-                      <div className="text-gray-500">Prazo encerrado</div>
+                      <div className="text-gray-500">{t('home.closed')}</div>
                     )
                   ) : (
                     <>
@@ -165,14 +169,14 @@ export default async function HomePage() {
                         href={`/predict/${(nextGp as any).id}`}
                         className={`btn-primary inline-block text-lg px-8 py-4 ${hasPredict ? 'opacity-80' : ''}`}
                       >
-                        {hasPredict ? '✏️ Editar F1 Play' : '🏎️ Submeter previsão'}
+                        {hasPredict ? t('home.editPlay') : t('pf.submit')}
                       </Link>
                       <MiniCountdown deadline={(nextGp as any).deadline_play} />
                     </>
                   )
                 ) : (
                   <Link href="/auth/login" className="btn-primary inline-block text-lg px-8 py-4">
-                    Entrar para F1 Play
+                    {t('home.loginPlay')}
                   </Link>
                 )}
               </div>
@@ -207,10 +211,10 @@ export default async function HomePage() {
         <span className="text-3xl">📈</span>
         <span className="flex-1 min-w-0">
           <span className="flex items-center gap-2">
-            <span className="font-black text-lg">Campeonato F1 ao vivo</span>
-            {raceLiveNow && <span className="text-[10px] font-black bg-red-600 text-white rounded-full px-2 py-0.5 animate-pulse">● AO VIVO</span>}
+            <span className="font-black text-lg">{t('home.champ')}</span>
+            {raceLiveNow && <span className="text-[10px] font-black bg-red-600 text-white rounded-full px-2 py-0.5 animate-pulse">{t('home.liveBadge')}</span>}
           </span>
-          <span className="block text-sm text-gray-400">Pilotos e construtores em tempo real — e quem pode ser campeão hoje</span>
+          <span className="block text-sm text-gray-400">{t('home.champSub')}</span>
         </span>
         <span className="text-f1red font-bold group-hover:translate-x-1 transition-transform">→</span>
       </Link>
@@ -220,13 +224,13 @@ export default async function HomePage() {
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div>
-              <p className="text-xs text-gray-500 uppercase tracking-widest font-bold">Ranking Global</p>
+              <p className="text-xs text-gray-500 uppercase tracking-widest font-bold">{t('home.globalRanking')}</p>
               <h2 className="text-xl font-black">
-                Pódio · <img src={toFlag((lastGp as any).emoji_bandeira)} alt="" className="inline h-4 rounded align-middle" /> {(lastGp as any).nome}
+                {t('home.podium')}<img src={toFlag((lastGp as any).emoji_bandeira)} alt="" className="inline h-4 rounded align-middle" /> {gpName(lang, (lastGp as any).nome)}
               </h2>
             </div>
             <Link href="/ranking" className="text-f1red text-sm hover:underline font-medium">
-              Ver completo →
+              {t('home.seeFull')}
             </Link>
           </div>
 
@@ -357,10 +361,10 @@ export default async function HomePage() {
           <div className="rounded-2xl bg-gradient-to-b from-gray-900/80 to-f1dark border border-gray-800 p-5">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-xs text-gray-500 uppercase tracking-widest font-bold">Destaque</p>
+                <p className="text-xs text-gray-500 uppercase tracking-widest font-bold">{t('home.highlight')}</p>
                 <h2 className="text-lg font-black flex items-center gap-2">
                   <img src={toFlag((lastGp as any).emoji_bandeira)} alt="" className="h-5 rounded" />
-                  Pódio por Liga · {(lastGp as any).nome}
+                  {t('home.podiumByLeague')}{gpName(lang, (lastGp as any).nome)}
                 </h2>
               </div>
             </div>
@@ -399,7 +403,7 @@ export default async function HomePage() {
                     )}
                   </div>
                   <Link href={link} className="block text-center text-[10px] text-gray-600 hover:text-gray-400 mt-2 font-medium transition-colors">
-                    Ver ranking →
+                    {t('home.seeRanking')}
                   </Link>
                 </div>
               ))}
@@ -409,7 +413,7 @@ export default async function HomePage() {
       })()}
 
       <div>
-        <h2 className="text-xl font-bold mb-4">Calendário 2026</h2>
+        <h2 className="text-xl font-bold mb-4">{t('home.calendar')}</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
           {(allGps as any[])?.map(gp => {
             const raceDate = new Date(gp.data_corrida)
@@ -418,8 +422,8 @@ export default async function HomePage() {
 
             const startDay = friDate.getDate()
             const endDay = raceDate.getDate()
-            const startMonth = friDate.toLocaleDateString('pt-MZ', { month: 'short', timeZone: 'Africa/Maputo' })
-            const endMonth = raceDate.toLocaleDateString('pt-MZ', { month: 'short', timeZone: 'Africa/Maputo' })
+            const startMonth = friDate.toLocaleDateString(loc, { month: 'short', timeZone: 'Africa/Maputo' })
+            const endMonth = raceDate.toLocaleDateString(loc, { month: 'short', timeZone: 'Africa/Maputo' })
             const dateRange = friDate.getMonth() === raceDate.getMonth()
               ? `${startDay}–${endDay} ${endMonth.charAt(0).toUpperCase() + endMonth.slice(1, 3)}`
               : `${startDay} ${startMonth.slice(0,3)} – ${endDay} ${endMonth.slice(0,3)}`
@@ -452,15 +456,15 @@ export default async function HomePage() {
                     <span className="text-[10px] font-black text-gray-500 tracking-widest uppercase">
                       R{String(gp.round).padStart(2, '0')}
                     </span>
-                    {isScored && <span className="text-[10px] font-bold text-green-500 bg-green-900/30 px-1.5 py-0.5 rounded-full">✓ Pontuado</span>}
-                    {isActive && <span className="text-[10px] font-bold text-f1red bg-f1red/10 px-1.5 py-0.5 rounded-full animate-pulse">● Activo</span>}
+                    {isScored && <span className="text-[10px] font-bold text-green-500 bg-green-900/30 px-1.5 py-0.5 rounded-full">{t('home.scored')}</span>}
+                    {isActive && <span className="text-[10px] font-bold text-f1red bg-f1red/10 px-1.5 py-0.5 rounded-full animate-pulse">{t('home.active')}</span>}
                   </div>
 
                   {/* Flag emoji large */}
-                  <img src={toFlag(gp.emoji_bandeira)} alt={gp.nome} className="w-full h-14 object-cover rounded-lg shadow mb-2" />
+                  <img src={toFlag(gp.emoji_bandeira)} alt={gpName(lang, gp.nome)} className="w-full h-14 object-cover rounded-lg shadow mb-2" />
 
                   {/* GP name */}
-                  <div className="font-black text-sm text-white leading-tight truncate">{gp.nome}</div>
+                  <div className="font-black text-sm text-white leading-tight truncate">{gpName(lang, gp.nome)}</div>
 
                   {/* Date range */}
                   <div className="text-xs text-gray-400 font-medium mt-1">{dateRange}</div>
@@ -479,9 +483,9 @@ export default async function HomePage() {
             <img src="/logos/f1-play.png" alt="F1 Play" className="h-14 w-auto object-contain rounded-xl" />
           </div>
           <div className="font-bold">F1 Play Fanatics</div>
-          <div className="text-xs text-gray-500 mt-1">15 previsões · máx 20 pts por GP</div>
+          <div className="text-xs text-gray-500 mt-1">{t('home.playInfo')}</div>
           <Link href="/ranking/play" className="text-f1red text-sm mt-3 block hover:underline">
-            Ver ranking
+            {t('home.viewRanking')}
           </Link>
         </div>
 
@@ -493,7 +497,7 @@ export default async function HomePage() {
             target="_blank"
             rel="noopener noreferrer"
             className="h-16 w-full flex items-center justify-center mb-3 hover:opacity-80 transition-opacity"
-            title="Juntar à liga F1 Fantasy"
+            title={t('home.joinFantasy')}
           >
             <img src="/logos/f1-fantasy.jpg" alt="F1 Fantasy" className="h-14 w-auto object-contain rounded-xl" />
           </a>
@@ -505,12 +509,12 @@ export default async function HomePage() {
             rel="noopener noreferrer"
             className="mt-2 px-3 py-1 rounded-lg bg-f1red/10 border border-f1red/30 hover:bg-f1red/20 transition-colors"
           >
-            <span className="text-xs text-gray-400">Código: </span>
+            <span className="text-xs text-gray-400">{t('home.code')}</span>
             <span className="text-sm font-black text-yellow-400 tracking-widest">C57XPPKP703</span>
           </a>
           <div className="text-xs text-gray-600 mt-1">fantasy.formula1.com</div>
           <Link href="/ranking/fantasy" className="text-f1red text-sm mt-2 block hover:underline">
-            Ver ranking
+            {t('home.viewRanking')}
           </Link>
         </div>
 
@@ -522,7 +526,7 @@ export default async function HomePage() {
             target="_blank"
             rel="noopener noreferrer"
             className="h-16 w-full flex items-center justify-center mb-3 hover:opacity-80 transition-opacity"
-            title="Juntar à liga F1 Predict"
+            title={t('home.joinPredict')}
           >
             <img src="/logos/f1-predict.jpg" alt="F1 Predict" className="h-14 w-auto object-contain rounded-xl" />
           </a>
@@ -534,12 +538,12 @@ export default async function HomePage() {
             rel="noopener noreferrer"
             className="mt-2 px-3 py-1 rounded-lg bg-f1red/10 border border-f1red/30 hover:bg-f1red/20 transition-colors"
           >
-            <span className="text-xs text-gray-400">Código: </span>
+            <span className="text-xs text-gray-400">{t('home.code')}</span>
             <span className="text-sm font-black text-yellow-400 tracking-widest">C4MIFTXAH05</span>
           </a>
           <div className="text-xs text-gray-600 mt-1">f1predict.formula1.com</div>
           <Link href="/ranking/predict" className="text-f1red text-sm mt-2 block hover:underline">
-            Ver ranking
+            {t('home.viewRanking')}
           </Link>
         </div>
 
@@ -550,7 +554,7 @@ export default async function HomePage() {
           href="/historico"
           className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white border border-f1gray rounded-xl px-5 py-2.5 transition-colors"
         >
-          📄 Histórico de Resultados Oficiais
+          {t('home.history')}
         </Link>
       </div>
     </div>

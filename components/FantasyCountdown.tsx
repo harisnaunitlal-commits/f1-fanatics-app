@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { getDeadlineCountdown } from '@/lib/scoring'
+import { useI18n } from '@/components/LangProvider'
 
 export function FantasyCountdown({
   deadline,
@@ -10,6 +11,7 @@ export function FantasyCountdown({
   deadline: string
   isSprint?: boolean
 }) {
+  const { t } = useI18n()
   const [cd, setCd] = useState(getDeadlineCountdown(deadline))
 
   useEffect(() => {
@@ -28,17 +30,17 @@ export function FantasyCountdown({
           </p>
           <p className="text-[11px] text-gray-500">
             {isSprint
-              ? 'Fecha antes da Sprint Race'
-              : 'Fecha antes da Qualificação'}
+              ? t('fc.beforeSprint')
+              : t('fc.beforeQuali')}
           </p>
         </div>
 
         <div className="flex items-center gap-1">
           {[
-            { value: cd.days,    label: 'DIAS' },
-            { value: cd.hours,   label: 'HRS'  },
-            { value: cd.minutes, label: 'MIN'  },
-            { value: cd.seconds, label: 'SEG'  },
+            { value: cd.days,    label: t('pf.days') },
+            { value: cd.hours,   label: t('pf.hours') },
+            { value: cd.minutes, label: t('pf.minutes') },
+            { value: cd.seconds, label: t('pf.seconds') },
           ].map((unit, idx) => (
             <div key={unit.label} className="flex items-center gap-1">
               {idx > 0 && (
