@@ -2,10 +2,16 @@ export const dynamic = 'force-dynamic'
 
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { getT } from '@/lib/i18n/server'
+import { gpName, LOCALE } from '@/lib/i18n'
 
-export const metadata = { title: 'Histórico de Resultados · Beira F1 Fanatics' }
+export async function generateMetadata() {
+  const { t } = await getT()
+  return { title: t('hi.title') + ' · Beira F1 Fanatics' }
+}
 
 export default async function HistoricoPage() {
+  const { t, lang } = await getT()
   const supabase = await createClient()
   const { data: gps } = await (supabase as any)
     .from('gp_calendar')
@@ -15,10 +21,9 @@ export default async function HistoricoPage() {
   return (
     <main className="max-w-2xl mx-auto px-4 py-10 space-y-6">
       <div className="text-center space-y-2">
-        <h1 className="text-3xl font-black text-white">Histórico de Resultados</h1>
+        <h1 className="text-3xl font-black text-white">{t('hi.title')}</h1>
         <p className="text-gray-400 text-sm">
-          Documentos oficiais usados como base para validar as respostas do F1 Play em cada GP.
-          Útil para conferir em caso de dúvida e para consultar em apostas futuras.
+          {t('hi.sub')}
         </p>
       </div>
 
@@ -32,10 +37,10 @@ export default async function HistoricoPage() {
               <span className="text-xl shrink-0">{gp.emoji_bandeira}</span>
               <div className="min-w-0">
                 <div className="font-bold text-white truncate">
-                  R{String(gp.round).padStart(2, '0')} · {gp.nome}
+                  R{String(gp.round).padStart(2, '0')} · {gpName(lang, gp.nome)}
                 </div>
                 <div className="text-xs text-gray-500">
-                  {new Date(gp.data_corrida).toLocaleDateString('pt-MZ', { day: '2-digit', month: 'short', year: 'numeric' })}
+                  {new Date(gp.data_corrida).toLocaleDateString(LOCALE[lang], { day: '2-digit', month: 'short', year: 'numeric' })}
                 </div>
               </div>
             </div>
@@ -47,17 +52,17 @@ export default async function HistoricoPage() {
                 rel="noopener noreferrer"
                 className="shrink-0 text-sm bg-blue-900/30 text-blue-400 border border-blue-700/40 px-3 py-1.5 rounded-lg hover:bg-blue-900/50 transition-colors"
               >
-                📄 Ver documento
+                {t('hi.seeDoc')}
               </a>
             ) : (
-              <span className="shrink-0 text-xs text-gray-600 italic px-3 py-1.5">Sem documento</span>
+              <span className="shrink-0 text-xs text-gray-600 italic px-3 py-1.5">{t('hi.noDoc')}</span>
             )}
           </div>
         ))}
       </div>
 
       <div className="text-center pt-4">
-        <Link href="/" className="text-gray-500 hover:text-white text-sm">← Voltar ao início</Link>
+        <Link href="/" className="text-gray-500 hover:text-white text-sm">{t('hi.backHome')}</Link>
       </div>
     </main>
   )

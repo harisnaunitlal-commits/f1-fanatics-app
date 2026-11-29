@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { useI18n } from '@/components/LangProvider'
 import { useRouter } from 'next/navigation'
 
 export default function UpdatePasswordPage() {
   const supabase = createClient()
   const router = useRouter()
+  const { t } = useI18n()
 
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -41,11 +43,11 @@ export default function UpdatePasswordPage() {
     setError('')
 
     if (password.length < 6) {
-      setError('A password deve ter pelo menos 6 caracteres.')
+      setError(t('rg.errPass'))
       return
     }
     if (password !== confirm) {
-      setError('As passwords não coincidem.')
+      setError(t('up.mismatch'))
       return
     }
 
@@ -68,7 +70,7 @@ export default function UpdatePasswordPage() {
     return (
       <div className="max-w-md mx-auto mt-24 text-center">
         <div className="text-5xl mb-4 animate-pulse">🔐</div>
-        <p className="text-gray-400">A verificar sessão...</p>
+        <p className="text-gray-400">{t('up.checking')}</p>
       </div>
     )
   }
@@ -77,16 +79,16 @@ export default function UpdatePasswordPage() {
     return (
       <div className="max-w-md mx-auto mt-16 text-center">
         <div className="text-5xl mb-4">⏰</div>
-        <h1 className="text-2xl font-bold mb-3">Link expirado</h1>
+        <h1 className="text-2xl font-bold mb-3">{t('up.expiredTitle')}</h1>
         <p className="text-gray-400 mb-6">
-          O link de recuperação expirou ou já foi utilizado. Pede um novo abaixo.
+          {t('up.expiredBody')}
         </p>
         <a href="/auth/forgot-password" className="btn-primary inline-block px-6 py-3">
-          Pedir novo link
+          {t('up.newLink')}
         </a>
         <br />
         <a href="/auth/login" className="block mt-4 text-sm text-gray-500 hover:text-white">
-          ← Voltar ao login
+          {t('fg.backLogin')}
         </a>
       </div>
     )
@@ -96,19 +98,19 @@ export default function UpdatePasswordPage() {
     <div className="max-w-md mx-auto mt-16">
       <div className="text-center mb-8">
         <div className="text-5xl mb-4">🔐</div>
-        <h1 className="text-2xl font-bold">Criar password</h1>
-        <p className="text-gray-400 mt-2">Escolhe uma password para a tua conta.</p>
+        <h1 className="text-2xl font-bold">{t('up.title')}</h1>
+        <p className="text-gray-400 mt-2">{t('up.sub')}</p>
       </div>
 
       <div className="card">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="label">Nova password</label>
+            <label className="label">{t('up.new')}</label>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
                 className="input pr-10"
-                placeholder="Mínimo 6 caracteres"
+                placeholder={t('rg.passMin')}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
@@ -126,11 +128,11 @@ export default function UpdatePasswordPage() {
           </div>
 
           <div>
-            <label className="label">Confirmar password</label>
+            <label className="label">{t('up.confirm')}</label>
             <input
               type={showPassword ? 'text' : 'password'}
               className="input"
-              placeholder="Repete a password"
+              placeholder={t('up.repeat')}
               value={confirm}
               onChange={e => setConfirm(e.target.value)}
               required
@@ -153,7 +155,7 @@ export default function UpdatePasswordPage() {
                 />
               ))}
               <span className="text-xs text-gray-500 ml-1 w-16">
-                {password.length < 6 ? 'Fraca' : password.length < 10 ? 'Razoável' : 'Forte'}
+                {password.length < 6 ? t('up.weak') : password.length < 10 ? t('up.fair') : t('up.strong')}
               </span>
             </div>
           )}
@@ -163,7 +165,7 @@ export default function UpdatePasswordPage() {
           )}
 
           <button type="submit" disabled={loading} className="btn-primary w-full">
-            {loading ? 'A guardar...' : '💾 Guardar password'}
+            {loading ? t('common.saving') : t('up.save')}
           </button>
         </form>
       </div>
