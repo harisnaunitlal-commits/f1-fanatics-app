@@ -4,6 +4,9 @@ import F1LeagueHelp from '@/components/F1LeagueHelp'
 import { useState, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
+import { useI18n } from '@/components/LangProvider'
+import LanguagePicker from '@/components/LanguagePicker'
+import type { Lang } from '@/lib/i18n'
 
 const DRIVERS = [
   { value: '', label: 'Selecciona...' },
@@ -82,6 +85,7 @@ function makeSvgBlob(bg: string, accent: string): Blob {
 }
 
 export default function RegisterPage() {
+  const { lang } = useI18n()
   const supabase = createClient()
   const router = useRouter()
   const photoInputRef = useRef<HTMLInputElement>(null)
@@ -95,6 +99,7 @@ export default function RegisterPage() {
   const [photoFile, setPhotoFile] = useState<File | null>(null)
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
 
+  const [language, setLanguage] = useState<Lang>(lang)
   const [form, setForm] = useState({
     email: '',
     password: '',
@@ -241,6 +246,7 @@ export default function RegisterPage() {
         predict_nick:  form.predict_nick.trim() || null,
         bio:           form.bio.trim() || null,
         foto_url:      fotoUrl,
+        language,
       }),
     })
 
@@ -434,6 +440,11 @@ export default function RegisterPage() {
               ✓ Avatar seleccionado
             </div>
           )}
+        </div>
+
+        {/* ── IDIOMA ────────────────────────────────────────────── */}
+        <div className="card">
+          <LanguagePicker value={language} onChange={setLanguage} />
         </div>
 
         {/* ── CONTA ─────────────────────────────────────────────── */}

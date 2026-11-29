@@ -14,7 +14,8 @@ import type { GpCalendar, Prediction } from '@/lib/supabase/types'
 import { getDeadlineCountdown, isDeadlinePassed } from '@/lib/scoring'
 import P14Badge from '@/components/P14Badge'
 import type { GpHistoryRow } from '@/lib/gp-history'
-import { invalidAnswers, CONFIG_FIELD_LABEL, type ConfigField } from '@/lib/gp-answer-check'
+import { invalidAnswers, type ConfigField } from '@/lib/gp-answer-check'
+import { useI18n } from '@/components/LangProvider'
 
 type FormData = Omit<
   Prediction,
@@ -131,18 +132,19 @@ function PilotoSelect({ label, value, onChange, includeNone = false, excludeCode
   pilotos?: { codigo: string; nome: string; equipa: string }[]
 }) {
   const list = pilotos ?? PILOTOS_2026
+  const { t } = useI18n()
   return (
     <div>
       <label className="label">{label}</label>
       <select className="select" value={value} onChange={e => onChange(e.target.value)}>
-        <option value="">Selecciona...</option>
-        {includeNone && <option value="NONE">Nenhum Piloto</option>}
+        <option value="">{t('pf.select')}</option>
+        {includeNone && <option value="NONE">{t('pf.noDriverOption')}</option>}
         {list.map(p => {
           const blocked = excludeCodes.includes(p.codigo)
           const inactive = disabledCodes.includes(p.codigo)
           return (
             <option key={p.codigo} value={p.codigo} disabled={blocked || inactive}>
-              {blocked ? `— ${p.nome}` : inactive ? `✕ ${p.nome} (não participa)` : `${p.nome} (${p.equipa})`}
+              {blocked ? `— ${p.nome}` : inactive ? `✕ ${p.nome} (${t('pf.notRacing')})` : `${p.nome} (${p.equipa})`}
             </option>
           )
         })}
@@ -160,6 +162,7 @@ function P1GridSlot({
   disabledCodes: string[]; excludeCodes: string[]
 }) {
   const [imgErr, setImgErr] = useState(false)
+  const { t } = useI18n()
   const isPole = pos === 1
   const drv = value ? pilotos.find(p => p.codigo === value) ?? null : null
   const color = drv ? (TEAM_COLORS[drv.equipa] ?? '#888') : '#888'
@@ -180,13 +183,13 @@ function P1GridSlot({
         onChange={e => onChange(e.target.value)}
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', zIndex: 10 }}
       >
-        <option value="">Selecionar piloto...</option>
+        <option value="">{t('pf.selectDriver')}</option>
         {pilotos.map(p => {
           const blocked = excludeCodes.includes(p.codigo)
           const inactive = disabledCodes.includes(p.codigo)
           return (
             <option key={p.codigo} value={p.codigo} disabled={blocked || inactive} style={{ background: '#111', color: '#fff' }}>
-              {blocked ? `— ${p.nome}` : inactive ? `✕ ${p.nome} (não participa)` : p.nome}
+              {blocked ? `— ${p.nome}` : inactive ? `✕ ${p.nome} (${t('pf.notRacing')})` : p.nome}
             </option>
           )
         })}
@@ -197,7 +200,7 @@ function P1GridSlot({
         <span className={`text-sm font-black tabular-nums leading-none ${isPole ? 'text-yellow-400' : pos <= 3 ? 'text-white' : 'text-gray-400'}`}>
           {label}
         </span>
-        {isPole && <span className="text-[8px] font-black text-yellow-400/60 uppercase tracking-widest">Pole</span>}
+        {isPole && <span className="text-[8px] font-black text-yellow-400/60 uppercase tracking-widest">{t('pf.pole')}</span>}
       </div>
       {drv ? (
         <div className="flex items-center gap-2.5">
@@ -216,11 +219,11 @@ function P1GridSlot({
           <div className="flex-1 min-w-0">
             <div className="text-sm font-bold text-white truncate leading-tight">{lastName}</div>
             <div className="text-[10px] truncate mt-0.5" style={{ color: color + 'cc' }}>{drv.equipa}</div>
-            <div className="text-[9px] text-gray-600 mt-1">toca para alterar ↓</div>
+            <div className="text-[9px] text-gray-600 mt-1">{t('pf.tapChange')}</div>
           </div>
         </div>
       ) : (
-        <div className="text-xs text-gray-500 italic">Toca para selecionar...</div>
+        <div className="text-xs text-gray-500 italic">{t('pf.tapSelect')}</div>
       )}
     </div>
   )
@@ -240,6 +243,7 @@ function PilotoSelectWithCard({
 }) {
   const [imgErr, setImgErr] = useState(false)
   const list = pilotos ?? PILOTOS_2026
+  const { t } = useI18n()
   const drv = value && value !== 'NONE' ? list.find(p => p.codigo === value) ?? null : null
   const color = drv ? (TEAM_COLORS[drv.equipa] ?? '#888') : '#888'
   const photoUrl = drv ? getDriverPhoto(drv.codigo) : null
@@ -253,11 +257,11 @@ function PilotoSelectWithCard({
           value={value}
           onChange={e => { setImgErr(false); onChange(e.target.value) }}
         >
-          <option value="">Selecciona...</option>
-          {includeNone && <option value="NONE">Nenhum Piloto</option>}
+          <option value="">{t('pf.select')}</option>
+          {includeNone && <option value="NONE">{t('pf.noDriverOption')}</option>}
           {list.map(p => (
             <option key={p.codigo} value={p.codigo} disabled={disabledCodes.includes(p.codigo)}>
-              {disabledCodes.includes(p.codigo) ? `✕ ${p.nome} (não participa)` : `${p.nome} (${p.equipa})`}
+              {disabledCodes.includes(p.codigo) ? `✕ ${p.nome} (${t('pf.notRacing')})` : `${p.nome} (${p.equipa})`}
             </option>
           ))}
         </select>
@@ -286,7 +290,7 @@ function PilotoSelectWithCard({
               className="mt-2 inline-block px-2 py-0.5 rounded text-xs font-black text-white"
               style={{ background: color }}
             >
-              ✓ Selecionado
+              {t('pf.selected')}
             </div>
           </div>
           {badgeImg && (
@@ -304,7 +308,7 @@ function PilotoSelectWithCard({
       )}
       {value === 'NONE' && (
         <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-gray-400 text-sm font-bold">
-          ✕ Nenhum piloto selecionado
+          {t('pf.noDriverChosen')}
         </div>
       )}
     </div>
@@ -326,11 +330,12 @@ function QBox({ code, question, pts }: { code: string; question: string; pts: st
 
 // Last seasons at this circuit: helps people who do not follow F1 every weekend to bet with some reference.
 function HistoryHint({ rows, circuit, pick, note }: { rows: GpHistoryRow[]; circuit: string; pick: (r: GpHistoryRow) => string | null; note?: string }) {
+  const { t } = useI18n()
   const items = rows.map(r => ({ year: r.year, v: pick(r) })).filter((x): x is { year: number; v: string } => x.v !== null)
   if (items.length === 0) return null
   return (
     <div className="mb-3 rounded-xl border border-white/10 bg-black/25 px-3 py-2.5">
-      <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1.5">📈 Nos últimos anos em {circuit}</p>
+      <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1.5">{t('pf.hist', { circuit })}</p>
       <div className="flex flex-wrap gap-2">
         {items.map(i => (
           <span key={i.year} className="inline-flex items-baseline gap-1.5 rounded-lg bg-white/[0.06] px-2.5 py-1">
@@ -369,6 +374,7 @@ export default function PredictForm({
 }) {
   const router = useRouter()
   const supabase = createClient()
+  const { t, lang, gp: gpN, opt: ol, srv } = useI18n()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
@@ -376,7 +382,17 @@ export default function PredictForm({
 
   const config = configProp ?? getGpQuestions(gp.round)
   const { pilotos: gpPilotos, disabled: gpDisabled } = gpDrivers(gp.round)
-  const gpNameFull = config ? `Grande Prémio ${config.gpPrep} ${config.gpName}` : gp.nome
+  const gpNameFull = lang === 'en'
+    ? t('pf.gpFull', { gp: gpN(config?.gpName ?? gp.nome) })
+    : (config ? `Grande Prémio ${config.gpPrep} ${config.gpName}` : gp.nome)
+
+  // The saved question texts are Portuguese. In English they are rebuilt from the same data (which team, which GP).
+  const p2Raw = config?.p2Label
+  const p2Question = lang === 'en'
+    ? t(/terceira/i.test(p2Raw ?? '') ? 'q.p2.third' : /primeira/i.test(p2Raw ?? '') ? 'q.p2.first' : 'q.p2.second', { gp: gpNameFull })
+    : (p2Raw ?? `Qual será a segunda equipa, que vai pontuar mais no ${gpNameFull}?`)
+  const highestQuestion = (label?: string) =>
+    lang === 'en' ? (!label || label === 'Qual piloto terminará a corrida na posição mais alta?' ? t('q.highest') : label) : (label ?? 'Qual piloto terminará a corrida na posição mais alta?')
 
   const blank: FormData = {
     p1_primeiro: null, p1_segundo: null, p1_terceiro: null,
@@ -432,30 +448,30 @@ export default function PredictForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (isDeadlinePassed(gp.deadline_play)) { setError('O prazo expirou.'); return }
+    if (isDeadlinePassed(gp.deadline_play)) { setError(t('pf.errDeadline')); return }
 
     const missing: string[] = []
-    if (!form.p1_primeiro) missing.push('P1 — 1º lugar')
-    if (!form.p1_segundo)  missing.push('P1 — 2º lugar')
-    if (!form.p1_terceiro) missing.push('P1 — 3º lugar')
-    if (!form.p2_equipa)   missing.push('P2 — Equipa Construtora')
-    if (!form.p3_lap)      missing.push('P3 — Número de Voltas')
-    if (!form.p4_quarto)   missing.push('P4 — 4º lugar')
-    if (!form.p4_quinto)   missing.push('P4 — 5º lugar')
-    if (!form.p4_sexto)    missing.push('P4 — 6º lugar')
-    if (!form.p5_duelo)    missing.push('P5 — Duelo 1')
-    if (!form.p6_duelo)    missing.push('P6 — Duelo 2')
-    if (!form.p7_duelo)    missing.push('P7 — Duelo 3')
-    if (!form.p8_margem)   missing.push('P8 — Margem de Vitória')
-    if (!form.p9_retire)   missing.push('P9 — First to Retire')
-    if (!form.p10_dotd)    missing.push('P10 — Driver of the Day')
-    if (!form.p11_fl)      missing.push('P11 — Volta Mais Rápida')
-    if (!form.p12_classif) missing.push('P12 — Nº Classificados')
-    if (!form.p13_especial) missing.push('P13 — Melhor do pelotão do meio')
-    if (!form.p14_sc)      missing.push('P14 — Safety Car')
-    if (!form.p15_outsider) missing.push('P15 — Melhor do pelotão de trás')
+    if (!form.p1_primeiro) missing.push(t('m.p1a'))
+    if (!form.p1_segundo)  missing.push(t('m.p1b'))
+    if (!form.p1_terceiro) missing.push(t('m.p1c'))
+    if (!form.p2_equipa)   missing.push(t('m.p2'))
+    if (!form.p3_lap)      missing.push(t('m.p3'))
+    if (!form.p4_quarto)   missing.push(t('m.p4a'))
+    if (!form.p4_quinto)   missing.push(t('m.p4b'))
+    if (!form.p4_sexto)    missing.push(t('m.p4c'))
+    if (!form.p5_duelo)    missing.push(t('m.p5'))
+    if (!form.p6_duelo)    missing.push(t('m.p6'))
+    if (!form.p7_duelo)    missing.push(t('m.p7'))
+    if (!form.p8_margem)   missing.push(t('m.p8'))
+    if (!form.p9_retire)   missing.push(t('m.p9'))
+    if (!form.p10_dotd)    missing.push(t('m.p10'))
+    if (!form.p11_fl)      missing.push(t('m.p11'))
+    if (!form.p12_classif) missing.push(t('m.p12'))
+    if (!form.p13_especial) missing.push(t('m.p13'))
+    if (!form.p14_sc)      missing.push(t('m.p14'))
+    if (!form.p15_outsider) missing.push(t('m.p15'))
     if (missing.length > 0) {
-      setError('Previsão incompleta. Falta responder: ' + missing.join(', '))
+      setError(t('pf.errIncomplete', { list: missing.join(', ') }))
       return
     }
 
@@ -468,7 +484,7 @@ export default function PredictForm({
     })
     const result = await res.json()
 
-    if (!res.ok || result.error) { setError(result.error ?? 'Erro ao guardar.') }
+    if (!res.ok || result.error) { setError(result.error ? srv(result.error) : t('pf.errSave')) }
     else { setSuccess(true); setTimeout(() => router.push('/predict'), 2000) }
     setLoading(false)
   }
@@ -477,8 +493,8 @@ export default function PredictForm({
     return (
       <div className="max-w-lg mx-auto mt-16 text-center">
         <div className="text-6xl mb-4">✅</div>
-        <h1 className="text-2xl font-bold mb-2">Previsão guardada!</h1>
-        <p className="text-gray-400">Podes editar até ao início da corrida.</p>
+        <h1 className="text-2xl font-bold mb-2">{t('pf.savedTitle')}</h1>
+        <p className="text-gray-400">{t('pf.savedBody')}</p>
       </div>
     )
   }
@@ -490,20 +506,20 @@ export default function PredictForm({
       {readOnly ? (
         <div className="mb-6 bg-black/40 border border-f1red/30 rounded-2xl px-4 py-5 text-center space-y-1">
           <p className="text-2xl">🏁</p>
-          <p className="text-white font-bold">Prazo encerrado — as tuas escolhas</p>
-          <p className="text-xs text-gray-400">Estas são as respostas que submeteste. Já não é possível editar.</p>
+          <p className="text-white font-bold">{t('pf.deadlineClosed')}</p>
+          <p className="text-xs text-gray-400">{t('pf.deadlineClosedSub')}</p>
         </div>
       ) : (
         <div className="mb-6 bg-black/40 border border-white/10 rounded-2xl px-4 py-5 text-center">
           <p className="text-xs text-gray-500 uppercase tracking-widest mb-4">
-            ⏱ Prazo para submissão
+            {t('pf.deadline')}
           </p>
           <div className="flex items-center justify-center gap-2 sm:gap-3">
             {[
-              { value: countdown.days,    label: 'DIAS' },
-              { value: countdown.hours,   label: 'HRS'  },
-              { value: countdown.minutes, label: 'MIN'  },
-              { value: countdown.seconds, label: 'SEG'  },
+              { value: countdown.days,    label: t('pf.days') },
+              { value: countdown.hours,   label: t('pf.hours') },
+              { value: countdown.minutes, label: t('pf.minutes') },
+              { value: countdown.seconds, label: t('pf.seconds') },
             ].map((unit, idx) => (
               <div key={unit.label} className="flex items-center gap-2 sm:gap-3">
                 {idx > 0 && (
@@ -524,7 +540,7 @@ export default function PredictForm({
           </div>
           {existing && (
             <p className="text-xs text-green-400/80 mt-4">
-              ✏️ Já submeteste — podes alterar quantas vezes quiseres até ao prazo
+              {t('pf.alreadySubmitted')}
             </p>
           )}
         </div>
@@ -535,9 +551,9 @@ export default function PredictForm({
 
         {!readOnly && existing && (staleFields.length > 0 || !existing.p5_duelo || !existing.p6_duelo || !existing.p7_duelo || !existing.p13_especial || !existing.p15_outsider) && (
           <div className="bg-yellow-900/30 border border-yellow-500/40 rounded-lg px-4 py-3 text-sm">
-            <p className="text-yellow-400 font-bold">⚠️ Algumas perguntas mudaram</p>
+            <p className="text-yellow-400 font-bold">{t('pf.changedTitle')}</p>
             <p className="text-yellow-200/80 text-xs mt-1">
-              As tuas outras respostas estão guardadas. Responde de novo a {(['p5_duelo', 'p6_duelo', 'p7_duelo', 'p13_especial', 'p15_outsider'] as ConfigField[]).filter(f => !form[f]).map(f => CONFIG_FIELD_LABEL[f]).join(', ') || 'estas perguntas'} e submete outra vez.
+              {t('pf.changedBody', { list: (['p5_duelo', 'p6_duelo', 'p7_duelo', 'p13_especial', 'p15_outsider'] as ConfigField[]).filter(f => !form[f]).map(f => t(`cf.${f}` as any)).join(', ') || t('pf.changedThese') })}
             </p>
           </div>
         )}
@@ -557,7 +573,7 @@ export default function PredictForm({
           return (
             <div className="card">
               <h3 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-3">
-                📊 Resultados do fim de semana
+                {t('pf.weekendResults')}
               </h3>
               <div className="flex gap-3 overflow-x-auto pb-1 snap-x snap-mandatory -mx-1 px-1">
                 {sorted.map(img => (
@@ -590,11 +606,11 @@ export default function PredictForm({
           if (!gridUrl) return null
           return (
             <div className="card">
-              <h3 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">🏁 Grid de largada</h3>
-              <p className="text-xs text-gray-500 mb-3">Usa este grid para escolher a ordem de chegada. Não precisas de abrir nada.</p>
+              <h3 className="text-xs font-black text-gray-400 uppercase tracking-widest mb-1">{t('pf.gridTitle')}</h3>
+              <p className="text-xs text-gray-500 mb-3">{t('pf.gridHelp')}</p>
               <img
                 src={gridUrl}
-                alt="Grid de largada"
+                alt={t('pf.gridAlt')}
                 draggable={false}
                 className="w-full max-w-sm mx-auto rounded-xl border border-white/10 select-none pointer-events-none"
               />
@@ -605,12 +621,12 @@ export default function PredictForm({
         {/* P1 — Top 6 Classificados */}
         {(() => {
           const slots: { label: string; pos: number; value: string | null; field: keyof FormData }[] = [
-            { label: '1º', pos: 1, value: form.p1_primeiro, field: 'p1_primeiro' },
-            { label: '2º', pos: 2, value: form.p1_segundo,  field: 'p1_segundo'  },
-            { label: '3º', pos: 3, value: form.p1_terceiro, field: 'p1_terceiro' },
-            { label: '4º', pos: 4, value: form.p4_quarto,   field: 'p4_quarto'   },
-            { label: '5º', pos: 5, value: form.p4_quinto,   field: 'p4_quinto'   },
-            { label: '6º', pos: 6, value: form.p4_sexto,    field: 'p4_sexto'    },
+            { label: t('pf.pos1'), pos: 1, value: form.p1_primeiro, field: 'p1_primeiro' },
+            { label: t('pf.pos2'), pos: 2, value: form.p1_segundo,  field: 'p1_segundo'  },
+            { label: t('pf.pos3'), pos: 3, value: form.p1_terceiro, field: 'p1_terceiro' },
+            { label: t('pf.pos4'), pos: 4, value: form.p4_quarto,   field: 'p4_quarto'   },
+            { label: t('pf.pos5'), pos: 5, value: form.p4_quinto,   field: 'p4_quinto'   },
+            { label: t('pf.pos6'), pos: 6, value: form.p4_sexto,    field: 'p4_sexto'    },
           ]
           const all6 = slots.map(s => s.value)
           const usedExcept = (own: string | null) => all6.filter(v => v && v !== own) as string[]
@@ -652,14 +668,14 @@ export default function PredictForm({
                   <div className="flex items-center gap-3 mb-2">
                     {flagUrl && <img src={flagUrl} alt={gpCC} className="h-10 w-auto rounded shadow-xl" />}
                     <div>
-                      <div className="text-white font-black text-3xl leading-tight drop-shadow-xl">GP {gp.nome}</div>
-                      <div className="text-white/70 text-xs font-bold uppercase tracking-widest mt-0.5">Top 6 Classificados</div>
+                      <div className="text-white font-black text-3xl leading-tight drop-shadow-xl">GP {gpN(gp.nome)}</div>
+                      <div className="text-white/70 text-xs font-bold uppercase tracking-widest mt-0.5">{t('pf.top6')}</div>
                     </div>
                   </div>
                   {/* Pergunta */}
                   <div className="bg-yellow-400 rounded-lg px-3 py-2">
                     <p className="text-black text-sm font-black">
-                      P1 · Qual é a sua previsão para os 6 primeiros classificados do {gpNameFull}?
+                      P1 · {t('q.p1', { gp: gpNameFull })}
                     </p>
                   </div>
                 </div>
@@ -697,7 +713,7 @@ export default function PredictForm({
 
         {/* P2 — 2ª / 3ª Equipa */}
         <div className="card">
-          <QBox code="P2" question={config?.p2Label ?? `Qual será a segunda equipa, que vai pontuar mais no ${gpNameFull}?`} pts="1 pt" />
+          <QBox code="P2" question={p2Question} pts="1 pt" />
           <div className="grid grid-cols-2 gap-2">
             {EQUIPAS_2026.map(eq => {
               const color = TEAM_COLORS[eq] ?? '#555'
@@ -732,8 +748,8 @@ export default function PredictForm({
 
         {/* P3 — Volta de Avanço */}
         <div className="card">
-          <QBox code="P3" question={`Quantos pilotos levarão a volta de avanço (LAP) no ${gpNameFull}?`} pts="1 pt" />
-          <HistoryHint rows={history} circuit={gp.circuito} pick={r => r.lapped !== null && r.lapped !== undefined ? (r.lapped === 0 ? 'Nenhum' : `${r.lapped} ${r.lapped === 1 ? 'piloto' : 'pilotos'}`) : null} note="Pilotos que acabaram a corrida apanhados pelo vencedor, ou seja, pelo menos uma volta atrás (dobrados)." />
+          <QBox code="P3" question={t('q.p3', { gp: gpNameFull })} pts="1 pt" />
+          <HistoryHint rows={history} circuit={gp.circuito} pick={r => r.lapped !== null && r.lapped !== undefined ? (r.lapped === 0 ? t('pf.histNone') : `${r.lapped} ${r.lapped === 1 ? t('pf.histDriver') : t('pf.histDrivers')}`) : null} note={t('hint.p3')} />
           <div className="flex flex-wrap gap-2">
             {(config?.p3Options ?? P3_OPTIONS).map(o => {
               const isNum = /^\d$/.test(o)
@@ -753,7 +769,7 @@ export default function PredictForm({
                     transform: isSelected ? 'scale(1.08)' : 'scale(1)',
                   }}
                 >
-                  {o}
+                  {ol(o)}
                 </button>
               )
             })}
@@ -762,7 +778,7 @@ export default function PredictForm({
 
         {/* P5 — Duelo 1 */}
         <div className="card">
-          <QBox code="P5" question={`Qual piloto vai terminar na frente do outro no ${gpNameFull}?`} pts="1 pt" />
+          <QBox code="P5" question={t('q.duel', { gp: gpNameFull })} pts="1 pt" />
           {config
             ? <DuelSelector cfg={config.p5} value={form.p5_duelo ?? ''} onChange={v => setField('p5_duelo', v)} />
             : <PilotoSelect label="Piloto" value={form.p5_duelo ?? ''} onChange={v => setField('p5_duelo', v)} />
@@ -771,7 +787,7 @@ export default function PredictForm({
 
         {/* P6 — Duelo 2 */}
         <div className="card">
-          <QBox code="P6" question={`Qual piloto vai terminar na frente do outro no ${gpNameFull}?`} pts="1 pt" />
+          <QBox code="P6" question={t('q.duel', { gp: gpNameFull })} pts="1 pt" />
           {config
             ? <DuelSelector cfg={config.p6} value={form.p6_duelo ?? ''} onChange={v => setField('p6_duelo', v)} />
             : <PilotoSelect label="Piloto" value={form.p6_duelo ?? ''} onChange={v => setField('p6_duelo', v)} />
@@ -780,7 +796,7 @@ export default function PredictForm({
 
         {/* P7 — Duelo 3 */}
         <div className="card">
-          <QBox code="P7" question={`Qual piloto vai terminar na frente do outro no ${gpNameFull}?`} pts="1 pt" />
+          <QBox code="P7" question={t('q.duel', { gp: gpNameFull })} pts="1 pt" />
           {config
             ? <DuelSelector cfg={config.p7} value={form.p7_duelo ?? ''} onChange={v => setField('p7_duelo', v)} />
             : <PilotoSelect label="Piloto" value={form.p7_duelo ?? ''} onChange={v => setField('p7_duelo', v)} />
@@ -789,8 +805,8 @@ export default function PredictForm({
 
         {/* P8 — Margem de vitória */}
         <div className="card">
-          <QBox code="P8" question="Qual será a margem de victória, do prímeiro a cruzar a linha de chegada? (em segundos)" pts="1 pt" />
-          <HistoryHint rows={history} circuit={gp.circuito} pick={r => r.margin_s !== null ? `${r.margin_s.toFixed(1)} s` : null} note="Diferença de tempo entre o 1.º e o 2.º classificado ao cruzar a meta." />
+          <QBox code="P8" question={t('q.p8')} pts="1 pt" />
+          <HistoryHint rows={history} circuit={gp.circuito} pick={r => r.margin_s !== null ? `${r.margin_s.toFixed(1)} s` : null} note={t('hint.p8')} />
           <div className="flex flex-wrap gap-2">
             {P8_MARGENS.map(m => {
               const isSelected = form.p8_margem === m
@@ -824,26 +840,26 @@ export default function PredictForm({
 
         {/* P9 — First to Retire */}
         <div className="card">
-          <QBox code="P9" question={`Quem será o primeiro piloto, First to Retire no ${gpNameFull}?`} pts="3 pts" />
+          <QBox code="P9" question={t('q.p9', { gp: gpNameFull })} pts="3 pts" />
           <PilotoSelectWithCard label="Piloto" value={form.p9_retire ?? ''} onChange={v => setField('p9_retire', v)} includeNone pilotos={gpPilotos} disabledCodes={gpDisabled} badgeImg="/logos/first-to-retire.webp" />
         </div>
 
         {/* P10 — Driver of the Day */}
         <div className="card">
-          <QBox code="P10" question={`Quem será o piloto eleito 'Driver of the Day' no ${gpNameFull}?`} pts="2 pts" />
+          <QBox code="P10" question={t('q.p10', { gp: gpNameFull })} pts="2 pts" />
           <PilotoSelectWithCard label="Piloto" value={form.p10_dotd ?? ''} onChange={v => setField('p10_dotd', v)} pilotos={gpPilotos} disabledCodes={gpDisabled} badgeImg="/logos/driver-of-the-day.webp" />
         </div>
 
         {/* P11 — Volta mais rápida */}
         <div className="card">
-          <QBox code="P11" question={`Qual piloto fará a volta mais rápida no ${gpNameFull}?`} pts="1 pt" />
+          <QBox code="P11" question={t('q.p11', { gp: gpNameFull })} pts="1 pt" />
           <PilotoSelectWithCard label="Piloto" value={form.p11_fl ?? ''} onChange={v => setField('p11_fl', v)} pilotos={gpPilotos} disabledCodes={gpDisabled} badgeImg="/logos/fastest-lap.png" />
         </div>
 
         {/* P12 — Nº classificados */}
         <div className="card">
-          <QBox code="P12" question={`Quantos pilotos classificados, terminaram a corrida no ${gpNameFull}?`} pts="1 pt" />
-          <HistoryHint rows={history} circuit={gp.circuito} pick={r => r.classified !== null ? `${r.classified} de ${r.cars ?? 20}` : null} note="Classificados nas últimas edições (havia 20 carros; este ano são 22)." />
+          <QBox code="P12" question={t('q.p12', { gp: gpNameFull })} pts="1 pt" />
+          <HistoryHint rows={history} circuit={gp.circuito} pick={r => r.classified !== null ? `${r.classified} ${t('pf.histOf')} ${r.cars ?? 20}` : null} note={t('hint.p12')} />
           <div className="flex flex-wrap gap-2">
             {P12_OPTIONS.map(o => {
               const isNum = /^\d+$/.test(o)
@@ -863,19 +879,19 @@ export default function PredictForm({
                     transform: isSelected ? 'scale(1.08)' : 'scale(1)',
                   }}
                 >
-                  {o}
+                  {ol(o)}
                 </button>
               )
             })}
           </div>
           <p className="mt-3 text-[11px] text-gray-500 leading-snug">
-            ℹ️ <b className="text-gray-400">O que são "classificados"?</b> Um piloto pode abandonar (DNF) e mesmo assim ser classificado: basta ter completado pelo menos 90% das voltas do vencedor. Contam os classificados, não só os que viram a bandeira de xadrez.
+            ℹ️ <b className="text-gray-400">{t('hint.p12Title')}</b> {t('hint.p12Explain')}
           </p>
         </div>
 
         {/* P13 — Pergunta Especial */}
         <div className="card">
-          <QBox code="P13" question={config?.p13Label ?? "Qual piloto terminará a corrida na posição mais alta?"} pts="1 pt" />
+          <QBox code="P13" question={highestQuestion(config?.p13Label)} pts="1 pt" />
           {config
             ? <DriverGrid options={config.p13Options} value={form.p13_especial ?? ''} onChange={v => setField('p13_especial', v)} />
             : <PilotoSelect label="Piloto" value={form.p13_especial ?? ''} onChange={v => setField('p13_especial', v)} />
@@ -888,7 +904,7 @@ export default function PredictForm({
           const isMulti = p14Opts.length > 2
           return (
             <div className="card">
-              <QBox code="P14" question={isMulti ? `Vamos ter um Safety Car ou Virtual Safety Car no ${gpNameFull}?` : `Haverá um Safety Car na pista durante o ${gpNameFull}?`} pts="3 pts" />
+              <QBox code="P14" question={isMulti ? t('q.p14multi', { gp: gpNameFull }) : t('q.p14binary', { gp: gpNameFull })} pts="3 pts" />
               <div className="grid grid-cols-2 gap-3">
                 {p14Opts.map((opt: P14Option) => (
                   <button
@@ -903,7 +919,7 @@ export default function PredictForm({
                   >
                     <P14Badge value={opt.value} />
                     <span className="text-[10px] font-bold uppercase tracking-wide" style={{ color: form.p14_sc === opt.value ? '#fff' : '#9ca3af' }}>
-                      {opt.label}
+                      {ol(opt.label)}
                     </span>
                   </button>
                 ))}
@@ -914,7 +930,7 @@ export default function PredictForm({
 
         {/* P15 — Outsider */}
         <div className="card">
-          <QBox code="P15" question={config?.p15Label ?? "Qual piloto terminará a corrida na posição mais alta?"} pts="1 pt" />
+          <QBox code="P15" question={highestQuestion(config?.p15Label)} pts="1 pt" />
           {config
             ? <DriverGrid options={config.p15Options} value={form.p15_outsider ?? ''} onChange={v => setField('p15_outsider', v)} />
             : <PilotoSelect label="Piloto" value={form.p15_outsider ?? ''} onChange={v => setField('p15_outsider', v)} />
@@ -925,7 +941,7 @@ export default function PredictForm({
 
         {!readOnly && (
           <button type="submit" disabled={loading} className="btn-primary w-full text-lg py-4">
-            {loading ? 'A guardar...' : '🏎️ Submeter previsão'}
+            {loading ? t('pf.submitting') : t('pf.submit')}
           </button>
         )}
       </form>

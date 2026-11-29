@@ -1,13 +1,14 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useI18n } from '@/components/LangProvider'
 
 function fmt(utc: string) {
   return new Date(utc).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
 }
 
-function fmtDay(utc: string) {
-  return new Date(utc).toLocaleDateString('pt', { weekday: 'long', day: 'numeric', month: 'long' })
+function fmtDay(utc: string, locale: string) {
+  return new Date(utc).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
 }
 
 function countdown(openUtc: string): string {
@@ -36,6 +37,7 @@ export default function QualifyingLocked({
   gpNome: string
   qualifyingStart: string
 }) {
+  const { t, lang, locale, gp } = useI18n()
   // Qualifying: start → start+60min | Submissions open: start+120min (1h after quali ends)
   const qualEnd  = new Date(new Date(qualifyingStart).getTime() + 60 * 60 * 1000).toISOString()
   const openAt   = new Date(new Date(qualifyingStart).getTime() + 2 * 60 * 60 * 1000).toISOString()
@@ -55,13 +57,13 @@ export default function QualifyingLocked({
       {/* Header */}
       <div className="text-center mb-6">
         <div className="text-5xl mb-3">🔒</div>
-        <h1 className="text-2xl font-bold">Submissões ainda não abertas</h1>
+        <h1 className="text-2xl font-bold">{t('ql.title')}</h1>
         <div className="flex items-center justify-center gap-2 mt-1">
           {flagUrl
             ? <img src={flagUrl} alt={gpCC} className="h-4 w-auto rounded-sm" />
             : <span>{gpEmoji}</span>
           }
-          <p className="text-gray-400 text-sm">GP {gpNome}</p>
+          <p className="text-gray-400 text-sm">{t('ql.gp', { gp: gp(gpNome) })}</p>
         </div>
       </div>
 
@@ -71,10 +73,10 @@ export default function QualifyingLocked({
         <div className="flex items-center gap-2 px-4 py-2.5 border-b border-f1red/20"
           style={{ background: 'rgba(225,6,0,0.10)' }}>
           <span className="text-sm">⚡</span>
-          <span className="text-xs font-black text-f1red uppercase tracking-widest">Qualifying</span>
+          <span className="text-xs font-black text-f1red uppercase tracking-widest">{t('ql.quali')}</span>
         </div>
         <div className="px-4 py-4 text-center">
-          <p className="text-red-300 font-bold text-base capitalize">{fmtDay(qualifyingStart)}</p>
+          <p className="text-red-300 font-bold text-base capitalize">{fmtDay(qualifyingStart, locale)}</p>
           <p className="text-white font-black text-3xl mt-1 tabular-nums">
             {fmt(qualifyingStart)} <span className="text-gray-500 text-xl">–</span> {fmt(qualEnd)}
           </p>
@@ -87,16 +89,16 @@ export default function QualifyingLocked({
         <div className="flex items-center gap-2 px-4 py-2.5 border-b border-green-500/20"
           style={{ background: 'rgba(34,197,94,0.10)' }}>
           <span className="text-sm">🏎️</span>
-          <span className="text-xs font-black text-green-400 uppercase tracking-widest">Submissões abrem</span>
+          <span className="text-xs font-black text-green-400 uppercase tracking-widest">{t('ql.opens')}</span>
         </div>
         <div className="px-4 py-4 text-center">
-          <p className="text-gray-300 font-bold text-base capitalize">{fmtDay(openAt)}</p>
+          <p className="text-gray-300 font-bold text-base capitalize">{fmtDay(openAt, locale)}</p>
           <p className="text-white font-black text-3xl mt-1 tabular-nums">{fmt(openAt)}</p>
-          <p className="text-gray-500 text-xs mt-1">1h após o fim do Qualifying · hora local</p>
+          <p className="text-gray-500 text-xs mt-1">{t('ql.note')}</p>
         </div>
       </div>
 
-      <a href="/predict" className="btn-primary w-full text-center block">Ver outros GPs</a>
+      <a href="/predict" className="btn-primary w-full text-center block">{t('common.seeOtherGps')}</a>
     </div>
   )
 }

@@ -3,6 +3,9 @@ import './globals.css'
 import Navbar from '@/components/Navbar'
 import SiteChrome from '@/components/SiteChrome'
 import WhatsAppIcon from '@/components/WhatsAppIcon'
+import { LangProvider } from '@/components/LangProvider'
+import { getLang } from '@/lib/i18n/server'
+import { makeT } from '@/lib/i18n'
 
 export const viewport: Viewport = {
   themeColor: '#E10600',
@@ -26,22 +29,25 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getLang()
+  const t = makeT(lang)
   return (
-    <html lang="pt">
+    <html lang={lang}>
       <head>
         <link rel="icon" href="/logos/beira-f1.png" type="image/png" />
         <link rel="apple-touch-icon" href="/logos/beira-f1.png" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body className="min-h-screen bg-f1dark text-white antialiased">
+        <LangProvider lang={lang}>
         <SiteChrome
           navbar={<Navbar />}
           footer={
           <footer className="text-center text-gray-500 text-sm py-8 mt-12 space-y-1.5">
-            <p>🏎️ Beira F1 Fanatics · Fundada 27 Mar 2021 · Beira, Moçambique</p>
+            <p>{t('footer.line')}</p>
             <p>
-              Site desenvolvido por <span className="text-gray-400">Harishkumar Naunitlal</span>
+              {t('footer.devBy')} <span className="text-gray-400">Harishkumar Naunitlal</span>
             </p>
             <p className="flex items-center justify-center gap-4 flex-wrap">
               <a
@@ -64,6 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           {children}
         </SiteChrome>
+        </LangProvider>
       </body>
     </html>
   )

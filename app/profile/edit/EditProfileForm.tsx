@@ -4,9 +4,12 @@ import F1LeagueHelp from '@/components/F1LeagueHelp'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
+import { useI18n, setLangCookie } from '@/components/LangProvider'
+import LanguagePicker from '@/components/LanguagePicker'
+import { normLang, type Lang } from '@/lib/i18n'
 
 const DRIVERS = [
-  { value: '', label: 'Nenhum' },
+  { value: '', label: '__none__' },
   { value: 'VER', label: 'Max Verstappen (Red Bull)' },
   { value: 'TSU', label: 'Yuki Tsunoda (Red Bull)' },
   { value: 'NOR', label: 'Lando Norris (McLaren)' },
@@ -30,7 +33,7 @@ const DRIVERS = [
 ]
 
 const TEAMS = [
-  { value: '', label: 'Nenhuma' },
+  { value: '', label: '__none__' },
   { value: 'Red Bull Racing', label: 'Red Bull Racing' },
   { value: 'McLaren', label: 'McLaren' },
   { value: 'Ferrari', label: 'Ferrari' },
@@ -55,11 +58,14 @@ interface Member {
   fantasy_nick: string | null
   predict_nick: string | null
   bio: string | null
+  language?: string | null
 }
 
 export default function EditProfileForm({ member }: { member: Member }) {
   const supabase = createClient()
   const router = useRouter()
+  const { t, lang } = useI18n()
+  const [language, setLanguage] = useState<Lang>(normLang(member.language ?? lang))
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -88,7 +94,7 @@ export default function EditProfileForm({ member }: { member: Member }) {
     setError('')
 
     if (!form.nickname.trim()) {
-      setError('O nickname é obrigatório.')
+      setError(t('ep.nickRequired'))
       setLoading(false)
       return
     }
@@ -106,6 +112,7 @@ export default function EditProfileForm({ member }: { member: Member }) {
         fantasy_nick:  form.fantasy_nick.trim()  || null,
         predict_nick:  form.predict_nick.trim()  || null,
         bio:           form.bio.trim()           || null,
+        language,
         actualizado_em: new Date().toISOString(),
       })
       .eq('email', member.email)
@@ -116,6 +123,7 @@ export default function EditProfileForm({ member }: { member: Member }) {
       return
     }
 
+    setLangCookie(language)
     setSuccess(true)
     setLoading(false)
     setTimeout(() => router.push('/profile'), 1200)
@@ -125,8 +133,8 @@ export default function EditProfileForm({ member }: { member: Member }) {
     return (
       <div className="max-w-lg mx-auto mt-16 text-center">
         <div className="text-6xl mb-4">✅</div>
-        <h1 className="text-2xl font-bold mb-2">Perfil actualizado!</h1>
-        <p className="text-gray-400">A redirigir para o teu perfil...</p>
+        <h1 className="text-2xl font-bold mb-2">{t('ep.updated')}</h1>
+        <p className="text-gray-400">{t('ep.redirecting')}</p>
       </div>
     )
   }
@@ -136,13 +144,15 @@ export default function EditProfileForm({ member }: { member: Member }) {
 
       {/* Perfil */}
       <div className="card space-y-4">
-        <h2 className="font-bold text-f1red">👤 Perfil</h2>
+        <h2 className="font-bold text-f1red">{t('ep.profile')}</h2>
+
+        <LanguagePicker value={language} onChange={setLanguage} />
 
         <div>
-          <label className="label">Nickname *</label>
+          <label className="label">{t('ep.nickname')}</label>
           <input
             name="nickname"
-            placeholder="O nome que aparece no ranking"
+            placeholder={t('ep.nicknamePh')}
             className="input"
             value={form.nickname}
             onChange={handleChange}
@@ -151,10 +161,10 @@ export default function EditProfileForm({ member }: { member: Member }) {
         </div>
 
         <div>
-          <label className="label">Nome completo</label>
+          <label className="label">{t('ep.fullName')}</label>
           <input
             name="nome_completo"
-            placeholder="Nome e apelido"
+            placeholder={t('ep.fullNamePh')}
             className="input"
             value={form.nome_completo}
             onChange={handleChange}
@@ -163,7 +173,7 @@ export default function EditProfileForm({ member }: { member: Member }) {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="label">Cidade</label>
+            <label className="label">{t('ep.city')}</label>
             <input
               name="cidade"
               placeholder="Beira"
@@ -173,10 +183,10 @@ export default function EditProfileForm({ member }: { member: Member }) {
             />
           </div>
           <div>
-            <label className="label">País</label>
+            <label className="label">{t('ep.country')}</label>
             <input
               name="pais"
-              placeholder="Moçambique"
+              placeholder={t('ep.countryPh')}
               className="input"
               value={form.pais}
               onChange={handleChange}
@@ -187,7 +197,7 @@ export default function EditProfileForm({ member }: { member: Member }) {
         <div>
           <label className="label">
             WhatsApp
-            <span className="text-gray-500 font-normal text-xs ml-1">(com código do país)</span>
+            <span className="text-gray-500 font-normal text-xs ml-1">{t('ep.countryCode')}</span>
           </label>
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm select-none">📱</span>
@@ -209,7 +219,7 @@ export default function EditProfileForm({ member }: { member: Member }) {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="label">Piloto favorito</label>
+            <label className="label">{t('ep.favDriver')}</label>
             <select
               name="piloto_fav"
               className="input"
@@ -217,65 +227,64 @@ export default function EditProfileForm({ member }: { member: Member }) {
               onChange={handleChange}
             >
               {DRIVERS.map(d => (
-                <option key={d.value} value={d.value}>{d.label}</option>
+                <option key={d.value} value={d.value}>{d.label === '__none__' ? t('ep.none') : d.label}</option>
               ))}
             </select>
           </div>
           <div>
-            <label className="label">Equipa favorita</label>
+            <label className="label">{t('ep.favTeam')}</label>
             <select
               name="equipa_fav"
               className="input"
               value={form.equipa_fav}
               onChange={handleChange}
             >
-              {TEAMS.map(t => (
-                <option key={t.value} value={t.value}>{t.label}</option>
+              {TEAMS.map(tm => (
+                <option key={tm.value} value={tm.value}>{tm.label === '__none__' ? t('ep.noneF') : tm.label}</option>
               ))}
             </select>
           </div>
         </div>
 
         <div className="bg-yellow-900/20 border border-yellow-700/30 rounded-lg px-3 py-2.5">
-          <p className="text-xs text-yellow-400 font-bold mb-0.5">⚠️ Nick Fantasy e Nick Predict (opcionais)</p>
+          <p className="text-xs text-yellow-400 font-bold mb-0.5">{t('ep.nickWarnTitle')}</p>
           <p className="text-xs text-yellow-300/80">
-            Só precisas deles se jogas no F1 Fantasy ou no F1 Predict. O nome deve ser <span className="font-bold">exactamente igual</span> ao da tua equipa/conta nos sites oficiais da Formula 1.
-            Se o alterares lá, actualiza aqui também — caso contrário os teus pontos não serão contabilizados.
+            {t('ep.nickWarnBody')}
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="label">Nick Fantasy <span className="text-gray-500 font-normal text-xs">(opcional)</span></label>
+            <label className="label">{t('ep.nickFantasy')} <span className="text-gray-500 font-normal text-xs">{t('ep.optional')}</span></label>
             <input
               name="fantasy_nick"
-              placeholder="Nome exacto no fantasy.formula1.com"
+              placeholder={t('ep.fantasyPh')}
               className="input"
               value={form.fantasy_nick}
               onChange={handleChange}
             />
-            <p className="text-[11px] text-gray-600 mt-1">ex: "ABx Racing" — copia do site</p>
+            <p className="text-[11px] text-gray-600 mt-1">{t('ep.fantasyEx')}</p>
             <F1LeagueHelp which="fantasy" />
           </div>
           <div>
-            <label className="label">Nick Predict <span className="text-gray-500 font-normal text-xs">(opcional)</span></label>
+            <label className="label">{t('ep.nickPredict')} <span className="text-gray-500 font-normal text-xs">{t('ep.optional')}</span></label>
             <input
               name="predict_nick"
-              placeholder="Nome exacto no f1predict.formula1.com"
+              placeholder={t('ep.predictPh')}
               className="input"
               value={form.predict_nick}
               onChange={handleChange}
             />
-            <p className="text-[11px] text-gray-600 mt-1">ex: "VirgoF1" — copia do site</p>
+            <p className="text-[11px] text-gray-600 mt-1">{t('ep.predictEx')}</p>
             <F1LeagueHelp which="predict" />
           </div>
         </div>
 
         <div>
-          <label className="label">Bio <span className="text-gray-600">(opcional)</span></label>
+          <label className="label">{t('ep.bio')} <span className="text-gray-600">{t('ep.optional')}</span></label>
           <textarea
             name="bio"
-            placeholder="Conta algo sobre ti..."
+            placeholder={t('ep.bioPh')}
             className="input resize-none h-20"
             value={form.bio}
             onChange={handleChange}
@@ -293,10 +302,10 @@ export default function EditProfileForm({ member }: { member: Member }) {
           onClick={() => router.push('/profile')}
           className="btn-secondary flex-1"
         >
-          Cancelar
+          {t('ep.cancel')}
         </button>
         <button type="submit" disabled={loading} className="btn-primary flex-1">
-          {loading ? 'A guardar...' : '💾 Guardar alterações'}
+          {loading ? t('common.saving') : t('ep.save')}
         </button>
       </div>
 

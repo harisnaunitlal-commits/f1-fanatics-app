@@ -7,8 +7,11 @@ import PredictForm from './PredictForm'
 import { getEffectiveGpConfig } from '@/lib/gp-config'
 import QualifyingLocked from '@/components/QualifyingLocked'
 import { getGpHistory } from '@/lib/gp-history'
+import { getT } from '@/lib/i18n/server'
+import { gpName } from '@/lib/i18n'
 
 export default async function PredictGpPage({ params }: { params: { gpId: string } }) {
+  const { t, lang } = await getT()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user?.email) redirect('/auth/login')
@@ -29,11 +32,11 @@ export default async function PredictGpPage({ params }: { params: { gpId: string
       return (
         <div className="max-w-lg mx-auto mt-16 text-center">
           <div className="text-5xl mb-4">🏁</div>
-          <h1 className="text-2xl font-bold mb-2">Prazo encerrado</h1>
+          <h1 className="text-2xl font-bold mb-2">{t('pg.closedTitle')}</h1>
           <p className="text-gray-400">
-            O prazo para o {gp.emoji_bandeira} GP {gp.nome} já terminou e não submeteste nenhuma previsão.
+            {t('pg.closedBody', { flag: gp.emoji_bandeira ?? '', gp: gpName(lang, gp.nome) })}
           </p>
-          <a href="/predict" className="btn-primary inline-block mt-6">Ver outros GPs</a>
+          <a href="/predict" className="btn-primary inline-block mt-6">{t('common.seeOtherGps')}</a>
         </div>
       )
     }
@@ -46,8 +49,8 @@ export default async function PredictGpPage({ params }: { params: { gpId: string
       return (
         <div className="max-w-lg mx-auto mt-16 text-center">
           <div className="text-5xl mb-4">🔒</div>
-          <h1 className="text-2xl font-bold mb-2">Submissões ainda não abertas</h1>
-          <a href="/predict" className="btn-primary inline-block mt-6">Ver outros GPs</a>
+          <h1 className="text-2xl font-bold mb-2">{t('pg.notOpenTitle')}</h1>
+          <a href="/predict" className="btn-primary inline-block mt-6">{t('common.seeOtherGps')}</a>
         </div>
       )
     }

@@ -3,10 +3,12 @@
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
+import { useI18n } from '@/components/LangProvider'
 
 export default function LoginPage() {
   const supabase = createClient()
   const router = useRouter()
+  const { t } = useI18n()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -26,7 +28,7 @@ export default function LoginPage() {
 
     if (error) {
       if (error.message.includes('Invalid login credentials')) {
-        setError('Email ou password incorrectos. Se ainda não tens password, usa "Esqueceste a password?"')
+        setError(t('login.badCreds'))
       } else {
         setError(error.message)
       }
@@ -50,17 +52,17 @@ export default function LoginPage() {
       <div className="text-center mb-8">
         <div className="text-5xl mb-4">🏎️</div>
         <h1 className="text-3xl font-bold">Beira F1 Fanatics</h1>
-        <p className="text-gray-400 mt-2">Entra com o teu email e password</p>
+        <p className="text-gray-400 mt-2">{t('login.subtitle')}</p>
       </div>
 
       <div className="card">
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="label">Email</label>
+            <label className="label">{t('login.email')}</label>
             <input
               type="email"
               className="input"
-              placeholder="o.teu@email.com"
+              placeholder={t('login.emailPh')}
               value={email}
               onChange={e => setEmail(e.target.value)}
               required
@@ -69,12 +71,12 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="label">Password</label>
+            <label className="label">{t('login.password')}</label>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
                 className="input pr-10"
-                placeholder="A tua password"
+                placeholder={t('login.passwordPh')}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
@@ -95,23 +97,23 @@ export default function LoginPage() {
           )}
 
           <button type="submit" disabled={loading} className="btn-primary w-full">
-            {loading ? 'A entrar...' : 'Entrar'}
+            {loading ? t('login.submitting') : t('login.submit')}
           </button>
         </form>
 
         <div className="mt-4 flex flex-col gap-2 text-center text-sm text-gray-500">
           <a href="/auth/forgot-password" className="text-f1red hover:text-red-400 transition-colors">
-            Esqueceste a password?
+            {t('login.forgot')}
           </a>
           <span>
-            Primeira vez?{' '}
-            <a href="/register" className="text-f1red underline">Regista o teu perfil</a>
+            {t('login.firstTime')}{' '}
+            <a href="/register" className="text-f1red underline">{t('login.register')}</a>
           </span>
         </div>
       </div>
 
       <p className="text-center text-xs text-gray-600 mt-6">
-        Se nunca usaste password, clica em "Esqueceste a password?" para criar uma.
+        {t('login.hint')}
       </p>
     </div>
   )

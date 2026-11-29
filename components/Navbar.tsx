@@ -1,10 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { useState, useEffect, useCallback } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import type { Member } from '@/lib/supabase/types'
+import { useI18n, setLangCookie } from '@/components/LangProvider'
+import { normLang, type Lang } from '@/lib/i18n'
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!
 
@@ -19,12 +21,25 @@ function urlBase64ToUint8Array(base64String: string): ArrayBuffer {
 
 export default function Navbar() {
   const pathname = usePathname()
+  const router = useRouter()
+  const { t, lang } = useI18n()
   const [member, setMember] = useState<Member | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [pushSupported, setPushSupported] = useState(false)
   const [pushSubscribed, setPushSubscribed] = useState(false)
   const [pushLoading, setPushLoading] = useState(false)
   const supabase = createClient()
+  const langRef = useRef<Lang>(lang)
+  langRef.current = lang
+
+  // PT | EN button: cookie for the whole site + saved in the profile when logged in
+  async function changeLang(next: Lang) {
+    if (next === lang) return
+    setLangCookie(next)
+    langRef.current = next
+    if (member) await (supabase as any).from('members').update({ language: next }).eq('email', member.email)
+    router.refresh()
+  }
 
   // Check push support and current subscription state
   useEffect(() => {
@@ -81,6 +96,9 @@ export default function Navbar() {
       const { data } = await (supabase as any)
         .from('members').select('*').eq('email', email).single()
       setMember(data ?? null)
+      // the language the member saved in the profile wins on a new device / after logging in
+      const saved = normLang((data as any)?.language)
+      if (data && saved !== langRef.current) { setLangCookie(saved); router.refresh() }
       // Track last access
       await (supabase as any)
         .from('members')
@@ -108,12 +126,12 @@ export default function Navbar() {
   }, [])
 
   const nav = [
-    { href: '/',             label: 'Início' },
-    { href: '/ranking',      label: 'Ranking' },
-    { href: '/predict',      label: 'Previsões' },
-    { href: '/instrucoes',   label: 'Como Jogar' },
-    { href: '/instalar',     label: '📲 App' },
-    ...(member ? [{ href: '/telemetria', label: '📡 Telemetria' }] : []),
+    { href: '/',             label: t('nav.home') },
+    { href: '/ranking',      label: t('nav.ranking') },
+    { href: '/predict',      label: t('nav.predict') },
+    { href: '/instrucoes',   label: t('nav.howto') },
+    { href: '/instalar',     label: t('nav.app') },
+    ...(member ? [{ href: '/telemetria', label: t('nav.telemetry') }] : []),
   ]
 
   return (
@@ -145,18 +163,26 @@ export default function Navbar() {
                   ? 'bg-f1red text-white'
                   : 'bg-f1gray text-gray-300 hover:bg-f1red/80 hover:text-white'
               }`}>
-              Admin
+              {t('nav.admin')}
             </Link>
           )}
         </div>
 
         <div className="flex items-center gap-3">
+          {/* Language: PT | EN */}
+          <div className="flex items-center rounded-lg bg-f1gray p-0.5 text-xs font-black" role="group" aria-label={t('lang.label')}>
+            {(['pt', 'en'] as Lang[]).map(l => (
+              <button key={l} type="button" onClick={() => changeLang(l)} aria-pressed={lang === l}
+                className={`px-2 py-1 rounded-md uppercase transition-colors ${lang === l ? 'bg-f1red text-white' : 'text-gray-400 hover:text-white'}`}>{l}</button>
+            ))}
+          </div>
+
           {/* Bell notification toggle */}
           {member && (
             <button
-              onClick={pushSupported ? togglePush : () => alert('O teu browser não suporta notificações push. Usa o Chrome no Android.')}
+              onClick={pushSupported ? togglePush : () => alert(t('nav.pushUnsupportedAlert'))}
               disabled={pushLoading}
-              title={!pushSupported ? 'Browser não suporta notificações' : pushSubscribed ? 'Notificações activas — clica para desactivar' : 'Activar notificações de GP'}
+              title={!pushSupported ? t('nav.pushUnsupportedTitle') : pushSubscribed ? t('nav.pushOnTitle') : t('nav.pushOffTitle')}
               className="relative flex items-center justify-center w-8 h-8 rounded-lg bg-f1gray hover:bg-f1gray/70 transition-colors disabled:opacity-50"
             >
               {pushSubscribed ? (
@@ -185,7 +211,7 @@ export default function Navbar() {
               <span className="hidden sm:inline">{member.nickname}</span>
             </Link>
           ) : (
-            <Link href="/auth/login" className="btn-primary text-sm py-2 px-4">Entrar</Link>
+            <Link href="/auth/login" className="btn-primary text-sm py-2 px-4">{t('nav.login')}</Link>
           )}
           <button className="md:hidden" onClick={() => setMenuOpen(!menuOpen)}>
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -210,17 +236,17 @@ export default function Navbar() {
             <Link href="/admin" onClick={() => setMenuOpen(false)}
               className={`text-sm font-medium px-4 py-1.5 rounded-lg transition-colors ${
                 pathname.startsWith('/admin') ? 'bg-f1red text-white' : 'bg-f1gray text-gray-300'
-              }`}>Admin</Link>
+              }`}>{t('nav.admin')}</Link>
           )}
           {member && (
             <button
-              onClick={() => { setMenuOpen(false); pushSupported ? togglePush() : alert('O teu browser não suporta notificações push. Usa o Chrome no Android.') }}
+              onClick={() => { setMenuOpen(false); pushSupported ? togglePush() : alert(t('nav.pushUnsupportedAlert')) }}
               disabled={pushLoading}
               className={`text-sm font-medium px-4 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
                 pushSubscribed ? 'bg-green-900/40 text-green-400 border border-green-800' : 'bg-f1gray text-gray-300'
               }`}
             >
-              🔔 {pushSubscribed ? 'Notificações activas' : 'Activar notificações'}
+              🔔 {pushSubscribed ? t('nav.pushOn') : t('nav.pushEnable')}
             </button>
           )}
         </div>

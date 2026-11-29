@@ -3,6 +3,8 @@ export const dynamic = 'force-dynamic'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { isDeadlinePassed, isBeforeFP1, getTimeUntilDeadline, getTimeUntilFP1 } from '@/lib/scoring'
+import { getT } from '@/lib/i18n/server'
+import { gpName, LOCALE } from '@/lib/i18n'
 
 // Convert emoji flag or 2-letter code to local flag image
 function toFlag(code: string) {
@@ -15,6 +17,7 @@ function toFlag(code: string) {
 }
 
 export default async function PredictPage() {
+  const { t, lang } = await getT()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -38,9 +41,9 @@ export default async function PredictPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-2">Previsões F1 Play</h1>
+      <h1 className="text-3xl font-bold mb-2">{t('pl.title')}</h1>
       <p className="text-gray-400 mb-8">
-        Submete as tuas previsões antes do início de cada corrida.
+        {t('pl.sub')}
       </p>
 
       <div className="grid gap-3">
@@ -64,22 +67,22 @@ export default async function PredictPage() {
               <div className="flex items-center gap-3">
                 <img
                   src={toFlag(gp.emoji_bandeira)}
-                  alt={gp.nome}
+                  alt={gpName(lang, gp.nome)}
                   className="w-10 h-7 object-cover rounded shadow shrink-0"
                 />
                 <div>
                   <div className="font-bold">
-                    R{String(gp.round).padStart(2, '0')} · {gp.nome}
+                    R{String(gp.round).padStart(2, '0')} · {gpName(lang, gp.nome)}
                   </div>
                   <div className="text-sm text-gray-400">
-                    {new Date(gp.data_corrida).toLocaleDateString('pt-MZ', {
+                    {new Date(gp.data_corrida).toLocaleDateString(LOCALE[lang], {
                       day: '2-digit', month: 'short', year: 'numeric',
                     })}
                     {timeLeft && (
                       <span className="ml-2 text-f1red font-medium">⏱ {timeLeft}</span>
                     )}
                     {timeToOpen && (
-                      <span className="ml-2 text-blue-400 font-medium">🔒 Abre em {timeToOpen}</span>
+                      <span className="ml-2 text-blue-400 font-medium">{t('pl.opensIn', { t: timeToOpen })}</span>
                     )}
                   </div>
                 </div>
@@ -94,7 +97,7 @@ export default async function PredictPage() {
                     href={`/predict/${gp.id}/results`}
                     className="text-sm font-bold text-yellow-400 hover:text-yellow-300 bg-yellow-400/10 hover:bg-yellow-400/20 px-3 py-1.5 rounded-lg transition-colors"
                   >
-                    📊 Resultados
+                    {t('pl.results')}
                   </Link>
                 )}
 
@@ -104,21 +107,21 @@ export default async function PredictPage() {
                     href={`/predict/${gp.id}`}
                     className={`btn-primary text-sm py-2 px-4 ${hasPred ? 'opacity-80' : ''}`}
                   >
-                    {hasPred ? '✏️ Editar' : '🏎️ Submeter'}
+                    {hasPred ? t('pl.edit') : t('pl.submit')}
                   </Link>
                 )}
 
                 {/* Not yet open */}
                 {notYetOpen && (
                   <span className="text-sm text-blue-400 bg-blue-900/20 border border-blue-700/30 px-3 py-1.5 rounded-lg">
-                    🔒 Abre após Qualifying
+                    {t('pl.opensAfterQuali')}
                   </span>
                 )}
 
                 {/* Status badge */}
                 {closed && !scored && (
                   <span className="text-sm text-gray-500 bg-gray-800 px-3 py-1.5 rounded-lg">
-                    {hasPred ? '✅ Submetido' : '❌ Não participou'}
+                    {hasPred ? t('pl.submitted') : t('pl.notParticipated')}
                   </span>
                 )}
 
@@ -126,7 +129,7 @@ export default async function PredictPage() {
                   <span className={`text-sm px-3 py-1.5 rounded-lg ${
                     hasPred ? 'bg-green-900/40 text-green-400' : 'bg-gray-800 text-gray-500'
                   }`}>
-                    {hasPred ? '✅ Pontuado' : '❌ Não participou'}
+                    {hasPred ? t('pl.scored') : t('pl.notParticipated')}
                   </span>
                 )}
               </div>

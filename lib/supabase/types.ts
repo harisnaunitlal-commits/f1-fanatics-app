@@ -79,6 +79,7 @@ export interface Member {
   visibilidade: 'publico' | 'membros' | 'privado'
   is_admin: boolean
   activo: boolean
+  language?: 'pt' | 'en'
   criado_em: string
   actualizado_em: string
 }

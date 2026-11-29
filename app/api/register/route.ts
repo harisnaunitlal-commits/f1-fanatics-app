@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
       nickname, nome_completo, cidade, pais, whatsapp,
       sexo, data_nasc,
       piloto_fav, equipa_fav, fantasy_nick, predict_nick, bio,
-      foto_url,
+      foto_url, language,
     } = body
 
     if (!email || !password || !nickname) {
@@ -75,6 +75,7 @@ export async function POST(req: NextRequest) {
       fantasy_nick: fantasy_nick?.trim() || null,
       predict_nick: predict_nick?.trim() || null,
       bio: bio?.trim() || null,
+      language: language === 'en' ? 'en' : 'pt',
       activo: true,
       actualizado_em: new Date().toISOString(),
     }
