@@ -5,6 +5,7 @@ import { RankingTabs } from '@/components/RankingTabs'
 import { GpSelector } from '@/components/GpSelector'
 import { ClickableRow } from '@/components/ClickableRow'
 import RankMove from '@/components/RankMove'
+import { getT } from '@/lib/i18n/server'
 
 type RankingRow = {
   member_email: string
@@ -55,6 +56,7 @@ export default async function GlobalRankingPage({
 }: {
   searchParams: { gp?: string }
 }) {
+  const { t } = await getT()
   const supabase = await createClient()
 
   const { data: scoredGps } = await (supabase as any)
@@ -121,13 +123,13 @@ export default async function GlobalRankingPage({
       <div className="flex items-start justify-between mb-4 flex-wrap gap-3">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <h1 className="text-3xl font-bold">Triatlo Ranking</h1>
+            <h1 className="text-3xl font-bold">{t('rk.title')}</h1>
             <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-f1red/20 text-f1red border border-f1red/30 tracking-wider uppercase">
-              3 Ligas
+              {t('rk.leagues3')}
             </span>
           </div>
           <p className="text-gray-400 text-sm">
-            O jogador mais completo das 3 ligas · Score normalizado 0–100 por liga
+            {t('rk.sub')}
           </p>
         </div>
         <RankingTabs active="global" gpId={selectedGpId} />
@@ -152,7 +154,7 @@ export default async function GlobalRankingPage({
         <div className="text-gray-600 flex items-center text-sm font-bold">=</div>
         <div className="flex items-center gap-1.5 bg-f1red/10 border border-f1red/30 rounded-lg px-3 py-1.5">
           <span className="text-base">🏆</span>
-          <span className="text-xs font-bold text-f1red">Triatlo Score</span>
+          <span className="text-xs font-bold text-f1red">{t('rk.scoreBadge')}</span>
         </div>
       </div>
 
@@ -166,13 +168,13 @@ export default async function GlobalRankingPage({
 
       <p className="text-gray-500 text-sm mb-6">
         {isAccumulado
-          ? 'Score = média dos % normalizados de cada liga · ausência numa liga penaliza'
-          : 'Pontos brutos deste GP em cada liga'}
+          ? t('rk.scoreHelp')
+          : t('rk.rawHelp')}
       </p>
 
       {!rows || rows.length === 0 ? (
         <div className="card text-center text-gray-500 py-16">
-          Nenhum dado disponível. Volta após a primeira corrida!
+          {t('rk.noData')}
         </div>
       ) : (
         <>
@@ -181,12 +183,12 @@ export default async function GlobalRankingPage({
               <thead>
                 <tr className="text-xs text-gray-500 border-b border-gray-700 uppercase tracking-wider bg-f1gray/30">
                   <th className="text-center py-3 px-3 w-20">#</th>
-                  <th className="text-left py-3 px-3">Jogador</th>
+                  <th className="text-left py-3 px-3">{t('rk.player')}</th>
                   <th className="text-right py-3 px-3 hidden md:table-cell">Play</th>
                   <th className="text-right py-3 px-3 hidden md:table-cell">Fantasy</th>
                   <th className="text-right py-3 px-3 hidden md:table-cell">Predict</th>
                   <th className="text-right py-3 px-4 text-white">
-                    {isAccumulado ? 'Score' : 'Total GP'}
+                    {isAccumulado ? t('rk.score') : t('rk.totalGp')}
                   </th>
                 </tr>
               </thead>
@@ -262,7 +264,7 @@ export default async function GlobalRankingPage({
                             <div className={`font-semibold truncate ${st.name}`}>{name}</div>
                             {isAccumulado && r.n_ligas < 3 && (
                               <div className="text-xs text-gray-600 mt-0.5">
-                                {r.n_ligas} liga{r.n_ligas !== 1 ? 's' : ''}
+                                {t(r.n_ligas !== 1 ? 'rk.nLeaguesPl' : 'rk.nLeagues', { n: r.n_ligas })}
                               </div>
                             )}
                           </div>
@@ -299,8 +301,8 @@ export default async function GlobalRankingPage({
 
           <p className="text-xs text-gray-600 mt-3 text-center">
             {isAccumulado
-              ? '🏆 Triatlo Score = (Play% + Fantasy% + Predict%) ÷ 3 · Jogar as 3 ligas é essencial para pontuar bem'
-              : '⚡ Total GP = pontos brutos de F1 Play + Fantasy + Predict neste GP'}
+              ? t('rk.footAccum')
+              : t('rk.footGp')}
           </p>
         </>
       )}

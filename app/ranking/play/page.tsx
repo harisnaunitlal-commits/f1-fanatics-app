@@ -5,6 +5,7 @@ import { RankingTabs } from '@/components/RankingTabs'
 import { GpSelector } from '@/components/GpSelector'
 import { ClickableRow } from '@/components/ClickableRow'
 import RankMove from '@/components/RankMove'
+import { getT } from '@/lib/i18n/server'
 
 type PlayScoreRow = {
   member_email: string
@@ -27,6 +28,7 @@ export default async function PlayRankingPage({
 }: {
   searchParams: { gp?: string }
 }) {
+  const { t } = await getT()
   const supabase = await createClient()
 
   const { data: scoredGps } = await (supabase as any)
@@ -106,7 +108,7 @@ export default async function PlayRankingPage({
   return (
     <div>
       <div className="flex items-center justify-between mb-2 flex-wrap gap-3">
-        <h1 className="text-3xl font-bold">Ranking F1 Play</h1>
+        <h1 className="text-3xl font-bold">{t('rk.playTitle')}</h1>
         <RankingTabs active="play" gpId={selectedGpId} />
       </div>
 
@@ -119,12 +121,12 @@ export default async function PlayRankingPage({
       )}
 
       <p className="text-gray-500 text-sm mb-6">
-        Pontos {isAccumulado ? 'acumulados de todos os GPs' : 'individuais deste GP'}
+        {isAccumulado ? t('rk.ptsAllGps') : t('rk.ptsThisGp')}
       </p>
 
       {!rows.length ? (
         <div className="card text-center text-gray-500 py-16">
-          Nenhum dado disponível. Volta após a primeira corrida!
+          {t('rk.noData')}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-700/60">
@@ -132,12 +134,12 @@ export default async function PlayRankingPage({
             <thead>
               <tr className="text-xs text-gray-500 border-b border-gray-700 uppercase tracking-wider bg-f1gray/30">
                 <th className="text-center py-3 px-3 w-20">#</th>
-                <th className="text-left py-3 px-3">Jogador</th>
+                <th className="text-left py-3 px-3">{t('rk.player')}</th>
                 {isAccumulado && (
                   <th className="text-right py-3 px-3 hidden md:table-cell">GPs</th>
                 )}
                 <th className="text-right py-3 px-4 text-white">
-                  {isAccumulado ? 'Total' : 'Pontos GP'}
+                  {isAccumulado ? t('rk.total') : t('rk.gpPoints')}
                 </th>
               </tr>
             </thead>

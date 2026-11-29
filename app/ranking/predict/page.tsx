@@ -5,12 +5,14 @@ import { RankingTabs } from '@/components/RankingTabs'
 import { GpSelector } from '@/components/GpSelector'
 import { ClickableRow } from '@/components/ClickableRow'
 import RankMove from '@/components/RankMove'
+import { getT } from '@/lib/i18n/server'
 
 export default async function PredictRankingPage({
   searchParams,
 }: {
   searchParams: { gp?: string }
 }) {
+  const { t } = await getT()
   const supabase = await createClient()
 
   const { data: scoredGps } = await (supabase as any)
@@ -85,7 +87,7 @@ export default async function PredictRankingPage({
   return (
     <div>
       <div className="flex items-center justify-between mb-2 flex-wrap gap-3">
-        <h1 className="text-3xl font-bold">Ranking F1 Predict</h1>
+        <h1 className="text-3xl font-bold">{t('rk.predictTitle')}</h1>
         <RankingTabs active="predict" gpId={selectedGpId} />
       </div>
 
@@ -94,21 +96,21 @@ export default async function PredictRankingPage({
       )}
 
       <p className="text-gray-500 text-sm mb-6">
-        Liga: <span className="font-mono text-gray-400">C4MIFTXAH05</span> · ID: 696205 ·
-        Pontos {isAccumulado ? 'acumulados do site oficial' : 'individuais deste GP'}
+        {t('rk.league')}: <span className="font-mono text-gray-400">C4MIFTXAH05</span> · ID: 696205 ·
+        {isAccumulado ? t('rk.ptsOfficial') : t('rk.ptsThisGp')}
       </p>
 
       {!scores || scores.length === 0 ? (
-        <div className="card text-center text-gray-500 py-16">Nenhum dado importado ainda.</div>
+        <div className="card text-center text-gray-500 py-16">{t('rk.noImported')}</div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-gray-700/60">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-xs text-gray-500 border-b border-gray-700 uppercase tracking-wider bg-f1gray/30">
                 <th className="text-center py-3 px-3 w-20">#</th>
-                <th className="text-left py-3 px-3">Membro</th>
+                <th className="text-left py-3 px-3">{t('rk.member')}</th>
                 <th className="text-right py-3 px-4 text-white">
-                  {isAccumulado ? 'Acumulado' : 'Pontos GP'}
+                  {isAccumulado ? t('rk.overall') : t('rk.gpPoints')}
                 </th>
               </tr>
             </thead>

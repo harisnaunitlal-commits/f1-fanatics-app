@@ -3,6 +3,8 @@ export const dynamic = 'force-dynamic'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { RankingTabs } from '@/components/RankingTabs'
+import { getT } from '@/lib/i18n/server'
+import { gpName, makeT, type Lang } from '@/lib/i18n'
 
 type Gp = { id: number; round: number; nome: string; emoji_bandeira: string | null; is_sprint: boolean | null }
 type MemberLite = { nickname: string; foto_url: string | null } | null
@@ -69,7 +71,8 @@ const RANK_STYLE = [
   { ring: 'bg-amber-600/15 text-amber-500 ring-1 ring-amber-600/50' },
 ]
 
-function PodiumCard({ league, podium }: { league: keyof typeof LEAGUES; podium: Podium }) {
+function PodiumCard({ league, podium, lang }: { league: keyof typeof LEAGUES; podium: Podium; lang: Lang }) {
+  const t = makeT(lang)
   const L = LEAGUES[league]
   return (
     <div className={`rounded-2xl border ${L.ring} overflow-hidden`}
@@ -77,11 +80,11 @@ function PodiumCard({ league, podium }: { league: keyof typeof LEAGUES; podium: 
       <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10" style={{ background: 'rgba(255,255,255,0.04)' }}>
         <span className="text-lg">{L.icon}</span>
         <span className={`font-black uppercase tracking-widest text-sm ${L.accent}`}>{L.title}</span>
-        <span className="ml-auto text-[10px] text-gray-500 uppercase tracking-wider">Recorde num GP</span>
+        <span className="ml-auto text-[10px] text-gray-500 uppercase tracking-wider">{t('aw.record')}</span>
       </div>
 
       {podium.length === 0 ? (
-        <div className="px-4 py-10 text-center text-gray-600 text-sm">Sem dados ainda.</div>
+        <div className="px-4 py-10 text-center text-gray-600 text-sm">{t('aw.noData')}</div>
       ) : (
         <ul className="divide-y divide-white/5">
           {podium.map(place => {
@@ -108,7 +111,7 @@ function PodiumCard({ league, podium }: { league: keyof typeof LEAGUES; podium: 
                       {flagSrc(e.gp.emoji_bandeira) && (
                         <img src={flagSrc(e.gp.emoji_bandeira)!} alt="" className="w-6 h-4 rounded-[3px] object-cover ring-1 ring-white/15 shrink-0" />
                       )}
-                      <span className="font-bold text-white text-base leading-tight">{e.gp.nome}</span>
+                      <span className="font-bold text-white text-base leading-tight">{gpName(lang, e.gp.nome)}</span>
                       {league === 'fantasy' && e.gp.is_sprint && (
                         <span className="text-[11px] font-semibold text-yellow-400 whitespace-nowrap">⚡ Sprint</span>
                       )}
@@ -126,6 +129,7 @@ function PodiumCard({ league, podium }: { league: keyof typeof LEAGUES; podium: 
 }
 
 export default async function AwardsPage() {
+  const { t, lang } = await getT()
   const supabase = await createClient()
 
   const { data: gpsRaw } = await (supabase as any)
@@ -168,19 +172,19 @@ export default async function AwardsPage() {
         <RankingTabs active="awards" />
       </div>
       <p className="text-gray-500 text-sm mb-6">
-        Maior pontuação numa única corrida, por liga
-        {first && last && <> · R{String(first.round).padStart(2, '0')} {first.nome} → R{String(last.round).padStart(2, '0')} {last.nome}</>}
-        {' '}· actualiza após cada GP · empates partilham o lugar
+        {t('aw.sub')}
+        {first && last && <> · R{String(first.round).padStart(2, '0')} {gpName(lang, first.nome)} → R{String(last.round).padStart(2, '0')} {gpName(lang, last.nome)}</>}
+        {' '}· {t('aw.updates')}
       </p>
 
       <div className="grid gap-5 md:grid-cols-3">
-        <PodiumCard league="play"    podium={podiums.play} />
-        <PodiumCard league="fantasy" podium={podiums.fantasy} />
-        <PodiumCard league="predict" podium={podiums.predict} />
+        <PodiumCard league="play"    podium={podiums.play} lang={lang} />
+        <PodiumCard league="fantasy" podium={podiums.fantasy} lang={lang} />
+        <PodiumCard league="predict" podium={podiums.predict} lang={lang} />
       </div>
 
       <p className="text-gray-600 text-xs mt-6">
-        ⚡ No F1 Fantasy, os fins de semana Sprint têm corrida extra e, por isso, mais pontos disponíveis.
+        {t('aw.foot')}
       </p>
     </div>
   )

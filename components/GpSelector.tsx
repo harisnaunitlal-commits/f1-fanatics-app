@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+import { useI18n } from '@/components/LangProvider'
 
 type Gp = { id: number; round: number; nome: string; emoji_bandeira: string }
 
@@ -7,6 +10,7 @@ export function GpSelector({ gps, selectedId, basePath }: {
   selectedId: number | null
   basePath: string
 }) {
+  const { t, gp } = useI18n()
   return (
     <div className="flex gap-2 flex-wrap mt-3 mb-5">
       {/* Resultados acumulados — active when no GP is selected */}
@@ -16,7 +20,7 @@ export function GpSelector({ gps, selectedId, basePath }: {
             ? 'bg-f1red text-white'
             : 'bg-f1gray text-gray-300 hover:text-white'
         }`}>
-        🏆 Acumulado
+        {t('rk.accum')}
       </Link>
 
       {gps.map(g => (
@@ -26,7 +30,7 @@ export function GpSelector({ gps, selectedId, basePath }: {
               ? 'bg-f1red text-white'
               : 'bg-f1gray text-gray-300 hover:text-white'
           }`}>
-          {g.emoji_bandeira} {g.nome}
+          {g.emoji_bandeira} {gp(g.nome)}
         </Link>
       ))}
     </div>
