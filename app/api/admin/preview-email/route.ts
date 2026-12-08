@@ -3,6 +3,7 @@ import { createClient as createServerClient } from '@/lib/supabase/server'
 import { createClient } from '@supabase/supabase-js'
 import { buildTriatloEmailPayload } from '@/lib/email'
 import { getEffectiveGpConfig } from '@/lib/gp-config'
+import { rankTriatlo, rankLeague, loadBestScores } from '@/lib/tiebreak'
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -56,15 +57,16 @@ export async function GET(req: NextRequest) {
   const memberMap = new Map<string, MemberInfo>((members ?? []).map((m: any) => [m.email, m as MemberInfo]))
 
   // Sort for positions
-  const sorted = [...rankingRows].sort((a: any, b: any) => b.global_score - a.global_score)
-  const globalPosMap = new Map(sorted.map((r: any, i: number) => [r.member_email, i + 1]))
+  const sorted = rankTriatlo(rankingRows as any[], r => Number(r.global_score), r => [r.play_pts, r.fantasy_pts, r.predict_pts], r => r.member_email)
+  const best = await loadBestScores(supabaseAdmin)
+  const globalPosMap = new Map(sorted.map(r => [r.member_email, r.pos]))
 
-  const playSorted    = [...rankingRows].filter((r: any) => r.play_pts > 0).sort((a: any, b: any) => b.play_pts - a.play_pts)
-  const fantasySorted = [...rankingRows].filter((r: any) => r.fantasy_pts > 0).sort((a: any, b: any) => b.fantasy_pts - a.fantasy_pts)
-  const predictSorted = [...rankingRows].filter((r: any) => r.predict_pts > 0).sort((a: any, b: any) => b.predict_pts - a.predict_pts)
-  const playPosMap    = new Map(playSorted.map((r: any, i: number) => [r.member_email, i + 1]))
-  const fantasyPosMap = new Map(fantasySorted.map((r: any, i: number) => [r.member_email, i + 1]))
-  const predictPosMap = new Map(predictSorted.map((r: any, i: number) => [r.member_email, i + 1]))
+  const playSorted = rankLeague((rankingRows as any[]).filter(r => r.play_pts > 0), r => r.play_pts, r => best.play.get(r.member_email), r => r.member_email)
+  const fantasySorted = rankLeague((rankingRows as any[]).filter(r => r.fantasy_pts > 0), r => r.fantasy_pts, r => best.fantasy.get(r.member_email), r => r.member_email)
+  const predictSorted = rankLeague((rankingRows as any[]).filter(r => r.predict_pts > 0), r => r.predict_pts, r => best.predict.get(r.member_email), r => r.member_email)
+  const playPosMap = new Map(playSorted.map(r => [r.member_email, r.pos]))
+  const fantasyPosMap = new Map(fantasySorted.map(r => [r.member_email, r.pos]))
+  const predictPosMap = new Map(predictSorted.map(r => [r.member_email, r.pos]))
 
   // Podium
   const podium = sorted.slice(0, 3).map((r: any, i: number) => {

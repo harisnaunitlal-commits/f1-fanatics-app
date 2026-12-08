@@ -6,6 +6,7 @@ import { GpSelector } from '@/components/GpSelector'
 import { ClickableRow } from '@/components/ClickableRow'
 import RankMove from '@/components/RankMove'
 import { getT } from '@/lib/i18n/server'
+import { rankTriatlo } from '@/lib/tiebreak'
 
 type RankingRow = {
   member_email: string
@@ -90,12 +91,10 @@ export default async function GlobalRankingPage({
 
   if (currRows) {
     if (isAccumulado) {
-      rows = [...currRows].sort((a: any, b: any) =>
-        b.global_score - a.global_score || a.member_email.localeCompare(b.member_email)
-      )
+      rows = rankTriatlo(currRows as any[], r => Number(r.global_score), r => [r.play_pts, r.fantasy_pts, r.predict_pts], r => r.members?.nickname ?? r.member_email)
     } else {
       // Use stored per-GP points directly (avoids delta issues for new players)
-      rows = currRows
+      const gpOnly = currRows
         .map((r: any) => {
           const play_gp    = r.play_gp_pts    ?? 0
           const fantasy_gp = r.fantasy_gp_pts ?? 0
@@ -103,18 +102,16 @@ export default async function GlobalRankingPage({
           const total_gp   = play_gp + fantasy_gp + predict_gp
           return { ...r, play_gp, fantasy_gp, predict_gp, total_gp }
         })
-        .sort((a: any, b: any) =>
-          b.total_gp - a.total_gp || a.member_email.localeCompare(b.member_email)
-        )
+      rows = rankTriatlo(gpOnly as any[], r => r.total_gp, r => [r.play_gp, r.fantasy_gp, r.predict_gp], r => r.members?.nickname ?? r.member_email)
     }
   }
 
   // rank before the latest scored GP, to show who climbed or dropped
   const prevRank = new Map<string, number>()
   if (isAccumulado && (scoredGps?.length ?? 0) >= 2) {
-    const { data: prevRows } = await (supabase as any).from('global_ranking').select('member_email, global_score').eq('gp_id', scoredGps[1].id)
-    ;[...(prevRows ?? [])].sort((a: any, b: any) => b.global_score - a.global_score || a.member_email.localeCompare(b.member_email))
-      .forEach((r: any, i: number) => prevRank.set(r.member_email, i + 1))
+    const { data: prevRows } = await (supabase as any).from('global_ranking').select('member_email, global_score, play_pts, fantasy_pts, predict_pts').eq('gp_id', scoredGps[1].id)
+    rankTriatlo((prevRows ?? []) as any[], r => Number(r.global_score), r => [r.play_pts, r.fantasy_pts, r.predict_pts], r => r.member_email)
+      .forEach(r => prevRank.set(r.member_email, r.pos))
   }
 
   return (
@@ -200,7 +197,7 @@ export default async function GlobalRankingPage({
                   const playerHref = `/players/${encodeURIComponent(name)}`
 
                   const st =
-                    i === 0
+                    r.pos === 1
                       ? {
                           ring: 'bg-yellow-400/10 text-yellow-400',
                           name: 'text-yellow-300',
@@ -208,7 +205,7 @@ export default async function GlobalRankingPage({
                           av: 'bg-yellow-400/15 text-yellow-400',
                           row: 'bg-yellow-400/[0.04] border-l-2 border-l-yellow-400',
                         }
-                      : i === 1
+                      : r.pos === 2
                       ? {
                           ring: 'bg-yellow-400/10 text-yellow-400',
                           name: 'text-yellow-300',
@@ -216,7 +213,7 @@ export default async function GlobalRankingPage({
                           av: 'bg-yellow-400/15 text-yellow-400',
                           row: 'bg-yellow-400/[0.04] border-l-2 border-l-yellow-400',
                         }
-                      : i === 2
+                      : r.pos === 3
                       ? {
                           ring: 'bg-yellow-400/10 text-yellow-400',
                           name: 'text-yellow-300',
@@ -240,9 +237,9 @@ export default async function GlobalRankingPage({
                     >
                       <td className="py-4 px-3 text-center">
                         <div className="flex items-center justify-center gap-1.5">
-                        {isAccumulado && <RankMove prev={prevRank.get(r.member_email) ?? null} now={i + 1} hasPrev={prevRank.size > 0} />}
+                        {isAccumulado && <RankMove prev={prevRank.get(r.member_email) ?? null} now={r.pos} hasPrev={prevRank.size > 0} />}
                         <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${st.ring}`}>
-                          {i + 1}
+                          {r.pos}
                         </span>
                       </div>
                       </td>

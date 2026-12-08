@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
+import { bestScores, rankLeague, rankTriatlo } from './tiebreak.mjs'
 
 const gpId = Number(process.argv[2])
 if (!gpId) { console.error('Uso: node scripts/season-flyers.mjs <id do último GP>'); process.exit(1) }
@@ -17,12 +18,18 @@ const q = p => fetch(`${SB}/rest/v1/${p}`, { headers: { apikey: KEY, Authorizati
 
 const [members, scoredGps, global, fantasy, predict] = await Promise.all([
   q('members?select=email,nickname,foto_url'),
-  q('gp_calendar?select=id&status=eq.scored'),
+  q('gp_calendar?select=id&status=eq.scored&order=round'),
   q(`global_ranking?select=*&gp_id=eq.${gpId}`),
   q(`scores_fantasy?select=member_email,equipa_nome,pontos_acum&gp_id=eq.${gpId}`),
   q(`scores_predict?select=member_email,nick_predict,pontos_acum&gp_id=eq.${gpId}`),
 ])
-const play = await q(`scores_play?select=member_email,total&gp_id=in.(${scoredGps.map(g => g.id).join(',')})&limit=5000`)
+const gpOrder = scoredGps.map(g => g.id)
+const inGps = `gp_id=in.(${gpOrder.join(',')})&limit=5000`
+const [play, fanAll, preAll] = await Promise.all([
+  q(`scores_play?select=member_email,gp_id,total&${inGps}`),
+  q(`scores_fantasy?select=member_email,gp_id,pontos_gp,pontos_acum&${inGps}`),
+  q(`scores_predict?select=member_email,gp_id,pontos_gp,pontos_acum&${inGps}`),
+])
 if (!global.length || !fantasy.length || !predict.length) { console.error('Falta publicar o último GP.'); process.exit(1) }
 if (play.length >= 1000) { console.error('Mais de 1000 linhas de F1 Play: paginar a consulta antes de confiar no total.'); process.exit(1) }
 
@@ -31,13 +38,16 @@ const nick = e => M[e]?.nickname ?? e.split('@')[0]
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 
-// same ordering as the ranking pages of the site
-const triatlo = [...global].sort((a, b) => b.global_score - a.global_score || a.member_email.localeCompare(b.member_email))
+// same ordering and tie-break as the ranking pages of the site
+const triatlo = rankTriatlo(global, r => Number(r.global_score), r => [r.play_pts, r.fantasy_pts, r.predict_pts], r => nick(r.member_email))
 const playTot = new Map()
 for (const s of play) playTot.set(s.member_email, (playTot.get(s.member_email) ?? 0) + (s.total ?? 0))
-const playRank = [...playTot].map(([e, pts]) => ({ email: e, pts, sub: '' })).sort((a, b) => b.pts - a.pts || nick(a.email).localeCompare(nick(b.email)))
-const fanRank = fantasy.map(s => ({ email: s.member_email, pts: s.pontos_acum, sub: s.equipa_nome })).sort((a, b) => b.pts - a.pts)
-const preRank = predict.map(s => ({ email: s.member_email, pts: s.pontos_acum, sub: s.nick_predict })).sort((a, b) => b.pts - a.pts)
+const playBest = bestScores(play.map(s => ({ member_email: s.member_email, gp_id: s.gp_id, pontos_gp: s.total ?? 0 })), gpOrder)
+const fanBest = bestScores(fanAll, gpOrder), preBest = bestScores(preAll, gpOrder)
+const rank = (rows, best) => rankLeague(rows, r => r.pts, r => best.get(r.email), r => nick(r.email))
+const playRank = rank([...playTot].map(([e, pts]) => ({ email: e, pts, sub: '' })), playBest)
+const fanRank = rank(fantasy.map(s => ({ email: s.member_email, pts: s.pontos_acum, sub: s.equipa_nome })), fanBest)
+const preRank = rank(predict.map(s => ({ email: s.member_email, pts: s.pontos_acum, sub: s.nick_predict })), preBest)
 
 const av = (e, cls) => M[e]?.foto_url
   ? `<img class="${cls}" src="${esc(M[e].foto_url)}" alt="">`
@@ -124,7 +134,7 @@ page({
   accent: '#e10600', glow: 'rgba(225,6,0,.45)', champEmail: t1.member_email, champTag: 'Campeão do Triatlo 2026',
   champLine: `<b>${Number(t1.global_score).toFixed(1)}</b> pontos · F1 Play, Fantasy e Predict`,
   head: `<div class="th"><span style="width:46px">#</span><span style="flex:1;padding-left:72px">Top 10</span><span class="col">Play</span><span class="col">Fantasy</span><span class="col">Predict</span><span class="main">Score</span></div>`,
-  rows: triatlo.slice(0, 10).map((r, i) => `<div class="row p${i + 1}"><div class="pos">${i + 1}</div>${av(r.member_email, 'av')}<div class="nm">${esc(nick(r.member_email))}</div>
+  rows: triatlo.slice(0, 10).map(r => `<div class="row p${r.pos}"><div class="pos">${r.pos}</div>${av(r.member_email, 'av')}<div class="nm">${esc(nick(r.member_email))}</div>
     <div class="col">${fmt(r.play_pts ?? 0)}</div><div class="col">${fmt(r.fantasy_pts ?? 0)}</div><div class="col">${fmt(r.predict_pts ?? 0)}</div><div class="main">${Number(r.global_score).toFixed(1)}</div></div>`).join(''),
 })
 
@@ -134,7 +144,7 @@ const league = ({ file, name, accent, glow, rank, unit }) => page({
   accent, glow, champEmail: rank[0].email, champTag: `Campeão ${name} 2026`,
   champLine: `<b>${fmt(rank[0].pts)}</b> ${unit}${rank[0].sub ? ' · ' + esc(rank[0].sub) : ''}`,
   head: `<div class="th"><span style="width:46px">#</span><span style="flex:1;padding-left:72px">Membro</span><span class="main">Pontos</span></div>`,
-  rows: rank.slice(0, 10).map((r, i) => `<div class="row p${i + 1}"><div class="pos">${i + 1}</div>${av(r.email, 'av')}<div class="nm">${esc(nick(r.email))}${r.sub && r.sub !== nick(r.email) ? `<small>${esc(r.sub)}</small>` : ''}</div>
+  rows: rank.slice(0, 10).map(r => `<div class="row p${r.pos}"><div class="pos">${r.pos}</div>${av(r.email, 'av')}<div class="nm">${esc(nick(r.email))}${r.sub && r.sub !== nick(r.email) ? `<small>${esc(r.sub)}</small>` : ''}</div>
     <div class="main">${fmt(r.pts)}</div></div>`).join(''),
 })
 league({ file: 'f1-play', name: 'F1 Play', accent: '#3b82f6', glow: 'rgba(59,130,246,.42)', rank: playRank, unit: 'pontos na época' })

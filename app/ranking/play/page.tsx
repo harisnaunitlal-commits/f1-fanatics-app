@@ -6,6 +6,7 @@ import { GpSelector } from '@/components/GpSelector'
 import { ClickableRow } from '@/components/ClickableRow'
 import RankMove from '@/components/RankMove'
 import { getT } from '@/lib/i18n/server'
+import { bestScores, rankLeague } from '@/lib/tiebreak'
 
 type PlayScoreRow = {
   member_email: string
@@ -83,12 +84,11 @@ export default async function PlayRankingPage({
     if (s.gp_id === selectedGpId) row.gp_total = s.total ?? 0
   })
 
-  const rows = Array.from(rowsMap.values()).sort((a, b) => {
-    const primary = isAccumulado
-      ? b.cumulative_total - a.cumulative_total
-      : b.gp_total - a.gp_total
-    return primary || a.nickname.localeCompare(b.nickname)
-  })
+  // level on points → official tie-break (best single GP, then the next best…)
+  const gpOrder: number[] = scoredGpsAsc.map((g: any) => g.id)
+  const gpRows = ((allScores ?? []) as any[]).map(s => ({ member_email: s.member_email, gp_id: s.gp_id, pontos_gp: s.total ?? 0 }))
+  const history = bestScores(gpRows.filter(s => isAccumulado || s.gp_id <= selectedGpId!), gpOrder)
+  const rows = rankLeague(Array.from(rowsMap.values()), r => (isAccumulado ? r.cumulative_total : r.gp_total), r => history.get(r.member_email), r => r.nickname)
 
   // rank before the latest scored GP (same sort), to show who climbed or dropped
   const prevRank = new Map<string, number>()
@@ -101,8 +101,9 @@ export default async function PlayRankingPage({
       cur.total += s.total ?? 0
       before.set(s.member_email, cur)
     })
-    Array.from(before.entries()).sort((a, b) => b[1].total - a[1].total || a[1].nick.localeCompare(b[1].nick))
-      .forEach(([email], i) => prevRank.set(email, i + 1))
+    const earlier = bestScores(gpRows.filter(s => s.gp_id !== latestId), gpOrder)
+    rankLeague(Array.from(before.entries()).map(([email, v]) => ({ email, ...v })), e => e.total, e => earlier.get(e.email), e => e.nick)
+      .forEach(r => prevRank.set(r.email, r.pos))
   }
 
   return (
@@ -145,13 +146,13 @@ export default async function PlayRankingPage({
             </thead>
 
             <tbody>
-              {rows.map((r: AggregatedRow, i: number) => {
+              {rows.map((r, i: number) => {
                 const initial = r.nickname.charAt(0).toUpperCase()
                 const playerHref = `/players/${encodeURIComponent(r.nickname)}`
                 const displayPts = isAccumulado ? r.cumulative_total : r.gp_total
 
                 const st =
-                  i === 0
+                  r.pos === 1
                     ? {
                         ring: 'bg-yellow-400/10 text-yellow-400',
                         name: 'text-yellow-300',
@@ -159,7 +160,7 @@ export default async function PlayRankingPage({
                         av: 'bg-yellow-400/15 text-yellow-400',
                         row: 'bg-yellow-400/[0.04] border-l-2 border-l-yellow-400',
                       }
-                    : i === 1
+                    : r.pos === 2
                     ? {
                         ring: 'bg-yellow-400/10 text-yellow-400',
                         name: 'text-yellow-300',
@@ -167,7 +168,7 @@ export default async function PlayRankingPage({
                         av: 'bg-yellow-400/15 text-yellow-400',
                         row: 'bg-yellow-400/[0.04] border-l-2 border-l-yellow-400',
                       }
-                    : i === 2
+                    : r.pos === 3
                     ? {
                         ring: 'bg-yellow-400/10 text-yellow-400',
                         name: 'text-yellow-300',
@@ -191,9 +192,9 @@ export default async function PlayRankingPage({
                   >
                     <td className="py-4 px-3 text-center">
                       <div className="flex items-center justify-center gap-1.5">
-                        {isAccumulado && <RankMove prev={prevRank.get(r.member_email) ?? null} now={i + 1} hasPrev={prevRank.size > 0} />}
+                        {isAccumulado && <RankMove prev={prevRank.get(r.member_email) ?? null} now={r.pos} hasPrev={prevRank.size > 0} />}
                         <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${st.ring}`}>
-                        {i + 1}
+                        {r.pos}
                       </span>
                       </div>
                     </td>

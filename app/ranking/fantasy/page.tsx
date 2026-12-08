@@ -6,6 +6,7 @@ import { GpSelector } from '@/components/GpSelector'
 import { ClickableRow } from '@/components/ClickableRow'
 import RankMove from '@/components/RankMove'
 import { getT } from '@/lib/i18n/server'
+import { bestScores, rankLeague } from '@/lib/tiebreak'
 
 export default async function FantasyRankingPage({
   searchParams,
@@ -40,12 +41,19 @@ export default async function FantasyRankingPage({
         .eq('gp_id', queryGpId)
     : { data: null }
 
+  // every GP of the league, for the official tie-break (best single GP, then the next best…)
+  const gpOrder: number[] = scoredGpsAsc.map((g: any) => g.id)
+  const { data: allRows } = await (supabase as any).from('scores_fantasy').select('member_email, gp_id, pontos_gp, pontos_acum').in('gp_id', gpOrder)
+  const upTo = selectedGpId ? gpOrder.slice(0, gpOrder.indexOf(selectedGpId) + 1) : gpOrder
+  const history = bestScores(allRows ?? [], upTo)
+  const who = (s: any) => s.members?.nickname ?? s.member_email
+
   // For per-GP: use stored pontos_gp if available, else calculate delta from pontos_acum
   let scores: any[] | null = null
 
   if (rawScores) {
     if (isAccumulado) {
-      scores = [...rawScores].sort((a: any, b: any) => b.pontos_acum - a.pontos_acum)
+      scores = rankLeague(rawScores as any[], s => s.pontos_acum, s => history.get(s.member_email), who)
     } else {
       // Only need delta fallback if any row has pontos_gp = null
       const needsDelta = rawScores.some((s: any) => s.pontos_gp === null || s.pontos_gp === undefined)
@@ -65,14 +73,14 @@ export default async function FantasyRankingPage({
         }
       }
 
-      scores = rawScores
+      const gpOnly = rawScores
         .map((s: any) => ({
           ...s,
           pontos_gp: s.pontos_gp !== null && s.pontos_gp !== undefined
             ? s.pontos_gp
             : s.pontos_acum - (prevAcumMap.get(s.member_email) ?? 0),
         }))
-        .sort((a: any, b: any) => b.pontos_gp - a.pontos_gp)
+      scores = rankLeague(gpOnly as any[], s => s.pontos_gp, s => history.get(s.member_email), who)
     }
   }
 
@@ -80,8 +88,9 @@ export default async function FantasyRankingPage({
   const prevRank = new Map<string, number>()
   if (isAccumulado && scoredGps && scoredGps.length >= 2) {
     const { data: prevAcum } = await (supabase as any).from('scores_fantasy').select('member_email, pontos_acum').eq('gp_id', scoredGps[1].id)
-    ;[...(prevAcum ?? [])].sort((a: any, b: any) => b.pontos_acum - a.pontos_acum || a.member_email.localeCompare(b.member_email))
-      .forEach((r: any, i: number) => prevRank.set(r.member_email, i + 1))
+    const earlier = bestScores(allRows ?? [], gpOrder.slice(0, -1))
+    rankLeague((prevAcum ?? []) as any[], r => r.pontos_acum, r => earlier.get(r.member_email), r => r.member_email)
+      .forEach(r => prevRank.set(r.member_email, r.pos))
   }
 
   return (
@@ -122,7 +131,7 @@ export default async function FantasyRankingPage({
                 const displayPts = isAccumulado ? s.pontos_acum : s.pontos_gp
 
                 const st =
-                  i === 0
+                  s.pos === 1
                     ? {
                         ring: 'bg-yellow-400/10 text-yellow-400',
                         name: 'text-yellow-300',
@@ -130,7 +139,7 @@ export default async function FantasyRankingPage({
                         av: 'bg-yellow-400/15 text-yellow-400',
                         row: 'bg-yellow-400/[0.04] border-l-2 border-l-yellow-400',
                       }
-                    : i === 1
+                    : s.pos === 2
                     ? {
                         ring: 'bg-yellow-400/10 text-yellow-400',
                         name: 'text-yellow-300',
@@ -138,7 +147,7 @@ export default async function FantasyRankingPage({
                         av: 'bg-yellow-400/15 text-yellow-400',
                         row: 'bg-yellow-400/[0.04] border-l-2 border-l-yellow-400',
                       }
-                    : i === 2
+                    : s.pos === 3
                     ? {
                         ring: 'bg-yellow-400/10 text-yellow-400',
                         name: 'text-yellow-300',
@@ -162,9 +171,9 @@ export default async function FantasyRankingPage({
                   >
                     <td className="py-4 px-3 text-center">
                       <div className="flex items-center justify-center gap-1.5">
-                        {isAccumulado && <RankMove prev={prevRank.get(s.member_email) ?? null} now={i + 1} hasPrev={prevRank.size > 0} />}
+                        {isAccumulado && <RankMove prev={prevRank.get(s.member_email) ?? null} now={s.pos} hasPrev={prevRank.size > 0} />}
                         <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${st.ring}`}>
-                        {i + 1}
+                        {s.pos}
                       </span>
                       </div>
                     </td>

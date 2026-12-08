@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
+import { rankTriatlo } from './tiebreak.mjs'
 
 const gpId = Number(process.argv[2])
 if (!gpId) { console.error('Uso: node scripts/top10-flyer.mjs <gp_id>'); process.exit(1) }
@@ -22,13 +23,13 @@ const scored = await q('gp_calendar?select=id,round&status=eq.scored&order=round
 const prev = scored.find(g => g.round < gp.round)
 const [cur, before, members] = await Promise.all([
   q(`global_ranking?select=*&gp_id=eq.${gpId}`),
-  prev ? q(`global_ranking?select=member_email,global_score&gp_id=eq.${prev.id}`) : Promise.resolve([]),
+  prev ? q(`global_ranking?select=member_email,global_score,play_pts,fantasy_pts,predict_pts&gp_id=eq.${prev.id}`) : Promise.resolve([]),
   q('members?select=email,nickname,foto_url'),
 ])
 if (!cur.length) { console.error('Ainda não há ranking global para este GP (recalcula o ranking global primeiro).'); process.exit(1) }
 
 const byEmail = Object.fromEntries(members.map(m => [m.email, m]))
-const order = rows => [...rows].sort((a, b) => b.global_score - a.global_score || a.member_email.localeCompare(b.member_email))
+const order = rows => rankTriatlo(rows, r => Number(r.global_score), r => [r.play_pts, r.fantasy_pts, r.predict_pts], r => r.member_email)
 const prevRank = new Map(order(before).map((r, i) => [r.member_email, i + 1]))
 const top = order(cur).slice(0, 10)
 

@@ -9,6 +9,7 @@ import { FantasyCountdown } from '@/components/FantasyCountdown'
 import LocalDateTime from '@/components/LocalDateTime'
 import GpWeekendSchedule from '@/components/GpWeekendSchedule'
 import { getT } from '@/lib/i18n/server'
+import { rankTriatlo } from '@/lib/tiebreak'
 import { gpName, LOCALE } from '@/lib/i18n'
 
 export default async function HomePage() {
@@ -41,14 +42,13 @@ export default async function HomePage() {
     .limit(1)
     .single()
 
-  const { data: top3 } = lastGp
+  const { data: lastRows } = lastGp
     ? await (supabase as any)
         .from('global_ranking')
-        .select('member_email, global_score, members(nickname, foto_url)')
+        .select('member_email, global_score, play_pts, fantasy_pts, predict_pts, members(nickname, foto_url)')
         .eq('gp_id', (lastGp as any).id)
-        .order('global_score', { ascending: false })
-        .limit(3)
     : { data: null }
+  const top3 = rankTriatlo((lastRows ?? []) as any[], r => Number(r.global_score), r => [r.play_pts, r.fantasy_pts, r.predict_pts], r => r.members?.nickname ?? r.member_email).slice(0, 3)
 
   // Top 3 per liga no último GP pontuado
   const [{ data: top3Play }, { data: top3Fantasy }, { data: top3Predict }] = lastGp

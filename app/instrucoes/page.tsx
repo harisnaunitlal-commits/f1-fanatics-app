@@ -38,6 +38,12 @@ const TEXT = {
     s3n2: 'A tua pontuação Triatlo é a média dos teus pontos normalizados nas ligas em que participas.',
     s3n3: 'Quem joga as 3 ligas tem mais peso na classificação — por isso vale a pena ser competitivo em todas!',
     tipA: 'Dica:', tipB: ' Participar nas 3 ligas não te penaliza se fores fraco numa — só te penaliza se deixares de jogar e ficares com 0 pontos nessa liga.',
+    tieTitle: 'Critério de desempate',
+    tieIntro: 'Quando dois ou mais membros têm os mesmos pontos no F1 Play, no Fantasy ou no Predict:',
+    tie1: 'Fica à frente quem teve o melhor resultado num único GP nessa liga.',
+    tie2: 'Se continuar empatado, conta o 2.º melhor resultado, depois o 3.º, e assim sucessivamente.',
+    tie3: 'Se forem todos iguais, os membros partilham o lugar.',
+    tieTri: 'No Triatlo, com o mesmo score, fica à frente quem estiver à frente em mais das três ligas.',
     deadlines: 'Resumo dos Prazos',
     startRace: 'Início da Corrida', sunday: 'Domingo · hora da largada',
     startQuali: 'Início do Qualifying', usuallySat: 'Normalmente sábado',
@@ -73,6 +79,12 @@ const TEXT = {
     s3n2: 'Your Triathlon score is the average of your normalised points in the leagues you take part in.',
     s3n3: 'Whoever plays all 3 leagues weighs more in the standings — so it pays to be competitive in all of them!',
     tipA: 'Tip:', tipB: ' Playing all 3 leagues does not penalise you if you are weak in one — it only penalises you if you stop playing and end up with 0 points in that league.',
+    tieTitle: 'Tie-break rule',
+    tieIntro: 'When two or more members have the same points in F1 Play, Fantasy or Predict:',
+    tie1: 'Whoever has the best single-GP score in that league ranks higher.',
+    tie2: 'If still tied, the 2nd best score counts, then the 3rd, and so on.',
+    tie3: 'If every score is equal, the members share the place.',
+    tieTri: 'In the Triathlon, with the same score, whoever is ahead in more of the three leagues ranks higher.',
     deadlines: 'Deadlines at a Glance',
     startRace: 'Start of the Race', sunday: 'Sunday · at lights out',
     startQuali: 'Start of Qualifying', usuallySat: 'Usually Saturday',
@@ -210,6 +222,18 @@ export default async function InstrucoesPage() {
         <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 text-sm text-yellow-200">
           💡 <strong>{c.tipA}</strong>{c.tipB}
         </div>
+      </section>
+
+      {/* ── Desempate ───────────────────────────────────────── */}
+      <section id="desempate" className="bg-f1dark border border-f1gray rounded-2xl p-6 space-y-3">
+        <h2 className="text-lg font-bold text-white">⚖️ {c.tieTitle}</h2>
+        <p className="text-gray-400 text-sm">{c.tieIntro}</p>
+        <ol className="space-y-2 text-sm text-gray-300 list-decimal pl-5">
+          <li>{c.tie1}</li>
+          <li>{c.tie2}</li>
+          <li>{c.tie3}</li>
+        </ol>
+        <p className="text-gray-400 text-sm border-t border-gray-800 pt-3">{c.tieTri}</p>
       </section>
 
       {/* ── Resumo dos Prazos ───────────────────────────────── */}
