@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Beira F1 Fanatics · Feliz Natal 2026</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; background: #05060a; overflow: hidden; }
+  body { font-family: 'DM Sans', system-ui, sans-serif; color: #f2f2f5; }
+  #stage { position: absolute; inset: 0; width: 1080px; height: 1920px; overflow: hidden;
+    background: radial-gradient(900px 700px at 50% 0%, rgba(225,6,0,.22), transparent 70%), radial-gradient(900px 800px at 50% 105%, rgba(20,40,90,.55), transparent 70%), linear-gradient(180deg, #06070c, #070b16 60%, #05060a); }
+  .abs { position: absolute; }
+  .bc { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; text-transform: uppercase; }
+  .gold { background: linear-gradient(180deg, #fff3c4 0%, #f6d365 38%, #d4a017 72%, #f9e7a1 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .center { left: 0; right: 0; text-align: center; }
+
+  /* start lights */
+  .gantry { display: flex; gap: 26px; justify-content: center; padding: 26px 34px; border-radius: 34px; background: linear-gradient(180deg, #14161d, #0a0b10); border: 2px solid #23262f; box-shadow: 0 30px 80px rgba(0,0,0,.7); width: max-content; margin: 0 auto; }
+  .lamp { width: 132px; height: 132px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #2a2d36, #101116 70%); border: 5px solid #05060a; box-shadow: inset 0 0 18px rgba(0,0,0,.9); }
+  .lamp.on { background: radial-gradient(circle at 38% 32%, #ffb3ad 0%, #ff2a1f 28%, #c30500 68%, #6d0300 100%); box-shadow: 0 0 44px rgba(255,35,25,.95), 0 0 120px rgba(255,20,10,.55), inset 0 0 14px rgba(255,255,255,.35); }
+
+  /* map */
+  #mapWrap { left: 180px; top: 372px; width: 720px; height: 1173px; transform-origin: 0 0; }
+  #mapWrap svg { width: 100%; height: 100%; overflow: visible; }
+  .reg { stroke: rgba(255,255,255,.5); stroke-width: 2.2; stroke-linejoin: round; }
+  .lbl { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; text-anchor: middle; fill: #fff; paint-order: stroke; stroke: rgba(4,6,12,.88); stroke-width: 7px; stroke-linejoin: round; letter-spacing: 1px; }
+  #inset { width: 236px; height: 236px; border-radius: 50%; border: 5px solid #27F4D2; background: #0a0f1a; overflow: hidden; box-shadow: 0 0 50px rgba(39,244,210,.45), 0 18px 50px rgba(0,0,0,.7); }
+  #insetTag { text-align: center; width: 320px; }
+  .chip { display: inline-block; border-radius: 999px; padding: 8px 22px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: 24px; }
+
+  /* announce card */
+  #card { left: 60px; right: 60px; top: 1596px; height: 176px; border-radius: 26px; background: rgba(13,15,22,.92); border: 1px solid rgba(255,255,255,.14); display: flex; align-items: center; gap: 26px; padding: 0 34px; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+  #cardBar { width: 14px; align-self: stretch; margin: 26px 0; border-radius: 8px; }
+  #cardNum { font-size: 34px; color: #7d8292; width: 110px; text-align: right; }
+
+  /* Christmas */
+  .row { display: flex; gap: 26px; align-items: center; padding: 30px 34px; border-top: 1px solid rgba(255,255,255,.1); }
+  .row .ico { font-size: 76px; line-height: 1; width: 96px; text-align: center; flex: none; }
+  .row .tx { font-size: 45px; line-height: 1.24; color: #dfe1e8; }
+  .row .tx b { color: #fff; }
+
+  .face { border-radius: 50%; padding: 9px; background: conic-gradient(from 200deg, #fde68a, #f59e0b, #fff3c4, #d97706, #fde68a); box-shadow: 0 0 70px rgba(250,204,21,.42); }
+  .face > div { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; border: 6px solid #07080d; background: #14161d; }
+  .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .datecard { left: 90px; right: 90px; border-radius: 28px; padding: 34px 40px; background: rgba(13,15,22,.9); border: 2px solid; text-align: center; }
+  .spark { position: absolute; border-radius: 50%; background: #f6d365; box-shadow: 0 0 12px rgba(246,211,101,.9); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="sparks" class="abs" style="inset:0"></div>
+
+  <!-- the map lives outside the scenes: it is the star of scene 2 and a watermark afterwards -->
+  <div id="mapWrap" class="abs"></div>
+  <svg id="lead" class="abs" style="left:0;top:0;opacity:0" width="1080" height="1920"><line x1="346" y1="1476" x2="700" y2="1330" stroke="#27F4D2" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="342" cy="1478" r="13" fill="none" stroke="#27F4D2" stroke-width="4"/></svg>
+  <div id="inset" class="abs" style="left:676px;top:1150px;opacity:0"></div>
+  <div id="insetTag" class="abs" style="left:634px;top:1400px;opacity:0">
+    <div class="bc" style="font-size:25px;letter-spacing:.14em;color:#aeb3c2">Cidade de Maputo</div>
+    <div class="bc" style="font-size:54px;line-height:1;color:#27F4D2">Mercedes</div>
+  </div>
+
+  <!-- 1 · lights -->
+  <div id="s1" class="scene">
+    <div id="pres" class="abs center" style="top:250px">
+      <div style="width:150px;height:150px;border-radius:50%;background:#fff;border:5px solid #e10600;margin:0 auto;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 0 70px rgba(225,6,0,.5)"><img src="../../public/logos/beira-f1.png" style="width:130px;height:130px;object-fit:contain"></div>
+      <div class="bc" style="font-size:64px;margin-top:24px;letter-spacing:2px">Beira F1 Fanatics</div>
+      <div style="font-size:30px;letter-spacing:.42em;color:#a9adba;text-transform:uppercase;margin-top:6px;font-weight:600">apresenta</div>
+    </div>
+    <div id="g1" class="abs center" style="top:700px"></div>
+    <div id="lo" class="abs center bc" style="top:980px;font-size:200px;line-height:.9;letter-spacing:2px;opacity:0">Lights<br>out</div>
+  </div>
+
+  <!-- 2 · the grid of Mozambique -->
+  <div id="s2" class="scene">
+    <div id="hd" class="abs center" style="top:70px">
+      <div style="display:flex;align-items:center;justify-content:center;gap:18px">
+        <div style="width:84px;height:84px;border-radius:50%;background:#fff;border:4px solid #e10600;overflow:hidden;display:flex;align-items:center;justify-content:center"><img src="../../public/logos/beira-f1.png" style="width:72px;height:72px;object-fit:contain"></div>
+        <div class="bc" style="font-size:44px;letter-spacing:1px">Beira F1 Fanatics</div>
+      </div>
+      <div class="bc" style="font-size:98px;line-height:.95;margin-top:22px">A grelha de <span style="color:#e10600">Moçambique</span></div>
+      <div style="font-size:33px;color:#b9bdca;letter-spacing:.2em;text-transform:uppercase;margin-top:12px;font-weight:600">11 províncias · 11 equipas</div>
+    </div>
+    <div id="card" class="abs">
+      <div id="cardBar"></div>
+      <div style="flex:1;min-width:0">
+        <div id="cardProv" class="bc" style="font-size:36px;letter-spacing:.16em;color:#aeb3c2"></div>
+        <div id="cardTeam" class="bc" style="font-size:86px;line-height:.98;white-space:nowrap"></div>
+      </div>
+      <div id="cardNum" class="bc"></div>
+    </div>
+    <div id="shade" class="abs" style="left:0;right:0;top:1180px;bottom:0;background:linear-gradient(180deg,rgba(5,6,10,0),rgba(5,6,10,.9) 38%,rgba(5,6,10,.97));opacity:0"></div>
+    <div id="born" class="abs center" style="top:1440px;opacity:0">
+      <div class="bc" style="font-size:112px;line-height:.95">Aqui nasceu<br>a nossa liga.</div>
+      <div style="margin-top:20px"><span class="chip" style="background:#3671C6;color:#fff;font-size:34px">📍 Beira · Sofala</span></div>
+    </div>
+  </div>
+
+  <!-- 3 · Christmas -->
+  <div id="s3" class="scene">
+    <div id="hero" class="abs center" style="top:470px;transform-origin:50% 0">
+      <div style="font-size:26px;letter-spacing:22px;color:#d4af37">✦ ✦ ✦</div>
+      <div style="font-size:190px;line-height:1.1">🎄</div>
+      <div class="bc gold" style="font-size:196px;line-height:.92;letter-spacing:3px">Feliz Natal</div>
+      <div style="width:240px;border-top:3px solid #d4af37;margin:30px auto 0"></div>
+      <div id="thanks" style="font-size:52px;line-height:1.3;margin:34px auto 0;width:900px;font-weight:500">Obrigado por esta família<br>que a Fórmula 1 nos deu.</div>
+    </div>
+    <div id="bol" class="abs" style="left:54px;right:54px;top:640px;border-radius:30px;background:rgba(10,12,19,.93);border:2px solid rgba(251,191,36,.45);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);opacity:0">
+      <div style="background:#1f1500;padding:30px 34px;border-bottom:2px solid rgba(251,191,36,.45)">
+        <div class="bc" style="font-size:52px;line-height:1.02;color:#fbbf24;letter-spacing:1.5px">🚦 Boletim da Direcção de Corrida</div>
+        <div style="font-size:29px;color:#d8c48a;letter-spacing:.22em;text-transform:uppercase;font-weight:700;margin-top:8px">Edição de Natal</div>
+      </div>
+      <div class="row" id="r1" style="border-top:0"><div class="ico">🟡</div><div class="tx"><b>Bandeira amarela na sobremesa:</b> reduzir à 3.ª fatia de bolo.</div></div>
+      <div class="row" id="r2"><div class="ico">⚖️</div><div class="tx"><b>5 segundos de penalização</b> a quem exceder os limites da mesa.</div></div>
+      <div class="row" id="r3"><div class="ico">🚗</div><div class="tx"><b>Safety Car</b> sempre que um familiar explicar a estratégia de pneus a meio da ceia.</div></div>
+    </div>
+  </div>
+
+  <!-- 4 · champions -->
+  <div id="s4" class="scene">
+    <div id="ct" class="abs center" style="top:150px">
+      <div style="font-size:26px;letter-spacing:22px;color:#d4af37">✦ ✦ ✦</div>
+      <div class="bc" style="font-size:96px;line-height:.98;margin-top:14px">Os nossos <span class="gold">campeões</span><br>de 2026</div>
+    </div>
+    <div id="c1" class="abs center" style="top:468px">
+      <div style="font-size:98px;line-height:1;margin-bottom:-22px;position:relative;z-index:2">👑</div>
+      <div class="face" style="width:400px;height:400px;margin:0 auto"><div><img src="assets/haris.jpg" style="transform:scale(1.28);transform-origin:46% 20%"></div></div>
+      <div class="bc" style="font-size:112px;line-height:1;margin-top:18px">Haris</div>
+      <div style="margin-top:8px"><span class="chip" style="background:linear-gradient(90deg,#f59e0b,#fde68a,#f59e0b);color:#1a1200;font-size:32px">Triatlo e Predict</span></div>
+    </div>
+    <div id="c2" class="abs" style="left:70px;top:1260px;width:440px;text-align:center">
+      <div style="font-size:64px;line-height:1;margin-bottom:-14px;position:relative;z-index:2">👑</div>
+      <div class="face" style="width:264px;height:264px;margin:0 auto"><div><img src="assets/amarildo.jpg" style="transform:scale(1.45);transform-origin:55% 36%"></div></div>
+      <div class="bc" style="font-size:78px;line-height:1;margin-top:14px">Amarildo</div>
+      <div style="margin-top:8px"><span class="chip" style="background:#3b82f6;color:#fff;font-size:28px">F1 Play</span></div>
+    </div>
+    <div id="c3" class="abs" style="left:570px;top:1260px;width:440px;text-align:center">
+      <div style="font-size:64px;line-height:1;margin-bottom:-14px;position:relative;z-index:2">👑</div>
+      <div class="face" style="width:264px;height:264px;margin:0 auto"><div><img src="assets/remane.jpg" style="transform:scale(1.14);transform-origin:50% 62%"></div></div>
+      <div class="bc" style="font-size:78px;line-height:1;margin-top:14px">Remane</div>
+      <div style="margin-top:8px"><span class="chip" style="background:#22c55e;color:#06210f;font-size:28px">Fantasy</span></div>
+    </div>
+  </div>
+
+  <!-- 5 · road to 2027 -->
+  <div id="s5" class="scene">
+    <div id="rt" class="abs center bc" style="top:230px;font-size:170px;line-height:.92">Rumo a <span style="color:#e10600">2027</span></div>
+    <div id="g5" class="abs center" style="top:560px"></div>
+    <div id="d1" class="abs datecard" style="top:880px;border-color:rgba(212,175,55,.75)">
+      <div class="bc" style="font-size:54px;letter-spacing:.1em;color:#f6d365">🧪 Testes no Bahrain</div>
+      <div class="bc" style="font-size:124px;line-height:1.02">24 de Fevereiro</div>
+    </div>
+    <div id="d2" class="abs datecard" style="top:1240px;border-color:rgba(225,6,0,.8)">
+      <div class="bc" style="font-size:54px;letter-spacing:.1em;color:#ff4a3d">🏁 1.º GP</div>
+      <div class="bc" style="font-size:124px;line-height:1.02">14 de Março</div>
+    </div>
+  </div>
+
+  <!-- 6 · closing card -->
+  <div id="s6" class="scene">
+    <div id="fin" class="abs center" style="top:400px">
+      <div style="width:330px;height:330px;border-radius:50%;background:#fff;border:8px solid #e10600;margin:0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 0 110px rgba(225,6,0,.55)"><img src="../../public/logos/beira-f1.png" style="width:290px;height:290px;object-fit:contain"></div>
+      <div class="bc gold" style="font-size:196px;line-height:.92;margin-top:60px;letter-spacing:3px">Feliz Natal</div>
+      <div class="bc" style="font-size:86px;line-height:1.05;margin-top:18px">e um Próspero Ano Novo!</div>
+      <div style="font-size:92px;margin-top:20px">🎄✨</div>
+      <div class="bc" style="font-size:58px;letter-spacing:.12em;margin-top:34px;color:#e10600">Beira F1 Fanatics</div>
+      <div style="margin-top:26px"><span style="display:inline-block;border:3px solid rgba(225,6,0,.7);border-radius:999px;padding:16px 46px;font-size:40px;font-weight:700;background:rgba(13,15,22,.9)">app.beiraf1fanatics.com</span></div>
+    </div>
+    <div class="abs center" style="bottom:46px;font-size:21px;color:#6f7484">Mapa: geoBoundaries · © OpenStreetMap contributors</div>
+  </div>
+
+  <div id="flash" class="abs" style="inset:0;background:#fff;opacity:0;pointer-events:none"></div>
+</div>
+
+<script src="map.js"></script>
+<script>
+const TOTAL = 40
+window.TOTAL = TOTAL
+const $ = id => document.getElementById(id)
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
+const seg = (t, a, b) => cl((t - a) / (b - a))
+const out3 = x => 1 - Math.pow(1 - cl(x), 3)
+const io = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 }
+const back = x => { x = cl(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2) }
+const env = (t, a, b, din = .45, dout = .45) => Math.min(seg(t, a, a + din), 1 - seg(t, b - dout, b))
+const pop = (el, t, t0, d = .55, dy = 60) => { const p = out3(seg(t, t0, t0 + d)); el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dy}px)` }
+
+// ── grid: province → team, in the order they light up (Sofala, our home, comes last) ──
+const GRID = [
+  ['Cabo Delgado', 'Aston Martin', '#229971', ['ASTON', 'MARTIN'], 0, -6, 40],
+  ['Niassa', 'Alpine', '#FF87BC', ['ALPINE'], -10, 10, 44],
+  ['Nampula', 'Ferrari', '#E8002D', ['FERRARI'], -6, 10, 44],
+  ['Zambézia', 'Williams', '#64C4FF', ['WILLIAMS'], 0, 14, 44],
+  ['Tete', 'McLaren', '#FF8000', ['McLAREN'], 14, 10, 42],
+  ['Manica', 'Racing Bulls', '#6692FF', ['RACING', 'BULLS'], -10, -10, 32],
+  ['Inhambane', 'Haas', '#B6BABD', ['HAAS'], 6, 0, 40],
+  ['Gaza', 'Cadillac', '#CC1230', ['CADILLAC'], -4, 6, 34],
+  ['Maputo', 'Audi', '#52E252', ['AUDI'], -14, -34, 32, 'Província de Maputo'],
+  ['Cidade de Maputo', 'Mercedes', '#27F4D2', null, 0, 0, 0],
+  ['Sofala', 'Red Bull', '#3671C6', ['RED', 'BULL'], 22, 4, 36],
+]
+const REV0 = 5.3, STEP = 0.6
+const tRev = i => REV0 + i * STEP
+const T_ZOOM = 12.3, T_S2_END = 16.0
+
+// ── build the map ──
+const NS = 'http://www.w3.org/2000/svg'
+const svg = document.createElementNS(NS, 'svg')
+svg.setAttribute('viewBox', `0 0 ${MAP.w} ${MAP.h}`)
+const byName = Object.fromEntries(MAP.regions.map(r => [r.name, r]))
+const regEls = [], lblEls = []
+// draw order: provinces first, the capital city on top
+GRID.forEach(([name, team, colour, lines, dx, dy, fs], i) => {
+  const r = byName[name]
+  const p = document.createElementNS(NS, 'path')
+  p.setAttribute('d', r.d); p.setAttribute('class', 'reg'); p.setAttribute('pathLength', '1')
+  svg.appendChild(p); regEls[i] = p
+})
+GRID.forEach(([name, team, colour, lines, dx, dy, fs], i) => {
+  if (!lines) { lblEls[i] = null; return }
+  const r = byName[name]
+  const g = document.createElementNS(NS, 'g')
+  lines.forEach((ln, k) => {
+    const tx = document.createElementNS(NS, 'text')
+    tx.setAttribute('class', 'lbl'); tx.setAttribute('x', r.cx + dx); tx.setAttribute('y', r.cy + dy + (k - (lines.length - 1) / 2) * fs * .96 + fs * .34)
+    tx.setAttribute('font-size', fs); tx.textContent = ln
+    g.appendChild(tx)
+  })
+  svg.appendChild(g); lblEls[i] = g
+})
+// Beira pin
+const pin = document.createElementNS(NS, 'g')
+pin.innerHTML = `<circle id="pr1" cx="${MAP.beira[0]}" cy="${MAP.beira[1]}" r="10" fill="none" stroke="#fff" stroke-width="3"/><circle id="pr2" cx="${MAP.beira[0]}" cy="${MAP.beira[1]}" r="10" fill="none" stroke="#fff" stroke-width="3"/><circle cx="${MAP.beira[0]}" cy="${MAP.beira[1]}" r="9" fill="#fff" stroke="#e10600" stroke-width="5"/>`
+pin.style.opacity = 0
+svg.appendChild(pin)
+$('mapWrap').appendChild(svg)
+
+// inset: the capital, magnified
+;(() => {
+  const c = byName['Cidade de Maputo'], m = byName['Maputo']
+  const s = document.createElementNS(NS, 'svg')
+  const half = 30
+  s.setAttribute('viewBox', `${c.cx - half - 4} ${c.cy - half + 2} ${half * 2} ${half * 2}`)
+  s.setAttribute('width', '226'); s.setAttribute('height', '226')
+  s.innerHTML = `<path d="${m.d}" fill="#52E252" fill-opacity=".55" stroke="rgba(255,255,255,.6)" stroke-width=".5"/><path d="${byName['Gaza'].d}" fill="#CC1230" fill-opacity=".45"/><path d="${c.d}" fill="#27F4D2" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/>`
+  $('inset').appendChild(s)
+})()
+
+// lights
+function gantry(host) {
+  const g = document.createElement('div'); g.className = 'gantry'
+  const lamps = []
+  for (let i = 0; i < 5; i++) { const l = document.createElement('div'); l.className = 'lamp'; g.appendChild(l); lamps.push(l) }
+  host.appendChild(g)
+  return n => lamps.forEach((l, i) => l.classList.toggle('on', i < n))
+}
+const lights1 = gantry($('g1')), lights5 = gantry($('g5'))
+const L1 = [0.7, 1.3, 1.9, 2.5, 3.1], L1_OUT = 3.9
+const L5 = [31.9, 32.4, 32.9, 33.4, 33.9], L5_OUT = 36.3
+
+// sparkles (fixed pseudo-random positions so every render is identical)
+const sparks = []
+;(() => {
+  let seed = 7
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (let i = 0; i < 46; i++) {
+    const d = document.createElement('div'); d.className = 'spark'
+    const size = 3 + rnd() * 5
+    d.style.width = d.style.height = size + 'px'
+    d.style.left = rnd() * 1080 + 'px'; d.style.top = rnd() * 1920 + 'px'
+    $('sparks').appendChild(d)
+    sparks.push({ d, ph: rnd() * 6.28, sp: 1.2 + rnd() * 1.8, drift: 6 + rnd() * 14 })
+  }
+})()
+
+const SOF = byName['Sofala']
+const K = 720 / MAP.w // map units → stage px
+
+window.render = function (t) {
+  // ── sparkles: only from the Christmas scene on ──
+  const sparkOn = seg(t, 16.0, 17.2)
+  sparks.forEach(s => { s.d.style.opacity = sparkOn * (0.15 + 0.85 * Math.pow(0.5 + 0.5 * Math.sin(t * s.sp + s.ph), 3)); s.d.style.transform = `translateY(${-((t * s.drift) % 60)}px)` })
+
+  // ── scene 1: five lights, lights out, the outline draws itself ──
+  $('s1').style.opacity = env(t, 0, 5.0, .5, .5)
+  lights1(t >= L1_OUT ? 0 : L1.filter(x => t >= x).length)
+  $('pres').style.opacity = out3(seg(t, .15, .7)) * (1 - seg(t, 4.1, 4.7))
+  $('g1').style.opacity = 1 - seg(t, 4.2, 4.9)
+  $('g1').style.transform = `translateY(${-io(seg(t, 4.1, 4.9)) * 120}px)`
+  const lo = $('lo')
+  lo.style.opacity = env(t, L1_OUT, 5.0, .12, .45)
+  lo.style.transform = `scale(${1.25 - .25 * out3(seg(t, L1_OUT, L1_OUT + .35))})`
+
+  // ── the map ──
+  const draw = io(seg(t, 3.95, 5.25))
+  const zoom = io(seg(t, T_ZOOM, T_ZOOM + 1.1)) * (1 - io(seg(t, 15.5, 16.3)))
+  const afterS2 = seg(t, 15.6, 16.4)
+  const mapOpacity = t < 3.9 ? 0 : (1 - afterS2) + afterS2 * (t >= 37 ? 0.2 : 0.11)
+  const mw = $('mapWrap')
+  mw.style.opacity = mapOpacity
+  const z = 1 + zoom * 1.05
+  // zoom keeps Sofala in the middle of the frame
+  const cx = SOF.cx * K, cy = SOF.cy * K
+  const txz = zoom * (540 - (180 + cx)), tyz = zoom * (800 - (372 + cy))
+  mw.style.transformOrigin = `${cx}px ${cy}px`
+  mw.style.transform = `translate(${txz}px, ${tyz}px) scale(${z})`
+  GRID.forEach(([name, team, colour], i) => {
+    const el = regEls[i]
+    const on = out3(seg(t, tRev(i), tRev(i) + .38))
+    const flashP = Math.max(0, 1 - Math.abs((t - tRev(i) - .12) / .22))
+    el.style.strokeDasharray = draw >= 1 ? 'none' : '1'
+    el.style.strokeDashoffset = 1 - draw
+    const isSof = name === 'Sofala'
+    const dim = zoom > 0 && !isSof ? 1 - zoom * .72 : 1
+    el.style.fill = on > 0 ? colour : '#121722'
+    el.style.fillOpacity = on > 0 ? (0.25 + 0.7 * on) * dim : (t < 3.9 ? 0 : .9 * seg(t, 4.6, 5.3))
+    el.style.filter = flashP > 0 ? `brightness(${1 + flashP * 1.1})` : (isSof && zoom > 0 ? `drop-shadow(0 0 ${zoom * 16}px ${colour})` : 'none')
+    el.style.stroke = isSof && zoom > 0 ? `rgba(255,255,255,${.5 + zoom * .5})` : 'rgba(255,255,255,.5)'
+    if (lblEls[i]) lblEls[i].style.opacity = out3(seg(t, tRev(i) + .12, tRev(i) + .5)) * (zoom > 0 && !isSof ? 1 - zoom * .8 : 1) * (1 - afterS2)
+  })
+  // capital inset (Mercedes)
+  const tCity = tRev(9)
+  const insetP = back(seg(t, tCity, tCity + .5)) * (1 - seg(t, T_ZOOM - .1, T_ZOOM + .5))
+  $('inset').style.opacity = cl(insetP); $('inset').style.transform = `scale(${.4 + .6 * cl(insetP, 0, 1.08)})`
+  $('insetTag').style.opacity = out3(seg(t, tCity + .15, tCity + .6)) * (1 - seg(t, T_ZOOM - .1, T_ZOOM + .5))
+  $('lead').style.opacity = out3(seg(t, tCity + .05, tCity + .45)) * (1 - seg(t, T_ZOOM - .1, T_ZOOM + .4))
+  // Beira pin
+  const pinP = seg(t, T_ZOOM + .9, T_ZOOM + 1.3) * (1 - afterS2)
+  pin.style.opacity = pinP
+  ;['pr1', 'pr2'].forEach((id, k) => { const ph = ((t * .9 + k * .5) % 1); const e = document.getElementById(id); e.setAttribute('r', 10 + ph * 34); e.setAttribute('opacity', (1 - ph) * .9) })
+
+  // ── scene 2: header, announce card, "here our league was born" ──
+  $('s2').style.opacity = env(t, 4.7, T_S2_END + .2, .5, .5)
+  const hdOut = seg(t, T_ZOOM - .2, T_ZOOM + .5)
+  $('hd').style.opacity = out3(seg(t, 4.8, 5.4)) * (1 - hdOut)
+  $('hd').style.transform = `translateY(${-hdOut * 60}px)`
+  let cur = -1
+  for (let i = 0; i < GRID.length; i++) if (t >= tRev(i)) cur = i
+  const card = $('card')
+  if (cur >= 0) {
+    const [name, team, colour, , , , , alt] = GRID[cur]
+    const local = t - tRev(cur)
+    $('cardBar').style.background = colour
+    $('cardProv').textContent = alt ?? name
+    $('cardTeam').textContent = team
+    $('cardTeam').style.color = colour
+    $('cardNum').textContent = String(cur + 1).padStart(2, '0') + '/11'
+    const inP = out3(seg(local, 0, .28))
+    card.style.opacity = (cur === 0 ? inP : 1) * (1 - seg(t, T_ZOOM - .15, T_ZOOM + .3))
+    $('cardTeam').style.transform = `translateX(${(1 - inP) * 46}px)`
+    $('cardTeam').style.opacity = .25 + .75 * inP
+  } else card.style.opacity = 0
+  pop($('born'), t, T_ZOOM + .9, .6, 70)
+  $('shade').style.opacity = seg(t, T_ZOOM + .5, T_ZOOM + 1.2)
+
+  // ── scene 3: Feliz Natal + the Christmas race control bulletin ──
+  $('s3').style.opacity = env(t, 16.1, 24.2, .6, .5)
+  const hero = $('hero')
+  const heroIn = out3(seg(t, 16.2, 17.0))
+  const up = io(seg(t, 18.5, 19.3))
+  hero.style.opacity = heroIn
+  hero.style.transform = `translateY(${(1 - heroIn) * 70 - up * 372}px) scale(${1 - up * .46})`
+  $('thanks').style.opacity = out3(seg(t, 16.9, 17.6)) * (1 - seg(t, 18.4, 18.9))
+  pop($('bol'), t, 18.9, .6, 90)
+  ;[['r1', 19.3], ['r2', 20.8], ['r3', 22.3]].forEach(([id, t0]) => { const p = out3(seg(t, t0, t0 + .5)); const e = $(id); e.style.opacity = p; e.style.transform = `translateX(${(1 - p) * 70}px)` })
+
+  // ── scene 4: champions ──
+  $('s4').style.opacity = env(t, 24.1, 31.1, .5, .5)
+  pop($('ct'), t, 24.3, .6, 50)
+  ;[['c1', 24.8], ['c2', 25.9], ['c3', 26.7]].forEach(([id, t0]) => { const p = back(seg(t, t0, t0 + .6)); const e = $(id); e.style.opacity = cl(seg(t, t0, t0 + .3)); e.style.transform = `scale(${.6 + .4 * p})` })
+
+  // ── scene 5: road to 2027 ──
+  $('s5').style.opacity = env(t, 31.0, 37.1, .5, .4)
+  pop($('rt'), t, 31.2, .6, 60)
+  $('g5').style.opacity = out3(seg(t, 31.4, 31.9))
+  lights5(t >= L5_OUT ? 0 : L5.filter(x => t >= x).length)
+  pop($('d1'), t, 34.2, .55, 70)
+  pop($('d2'), t, 35.0, .55, 70)
+
+  // ── scene 6: closing card ──
+  $('s6').style.opacity = seg(t, 37.0, 37.6)
+  const f = out3(seg(t, 37.05, 37.9))
+  $('fin').style.transform = `translateY(${(1 - f) * 50}px) scale(${.94 + .06 * f})`
+
+  // white flashes on both "lights out"
+  $('flash').style.opacity = Math.max(0, .55 * (1 - Math.abs((t - L1_OUT - .04) / .16)), .45 * (1 - Math.abs((t - L5_OUT - .04) / .16)))
+}
+window.render(0)
+</script>
+</body>
+</html>
