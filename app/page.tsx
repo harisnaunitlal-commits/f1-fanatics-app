@@ -1,6 +1,5 @@
 export const dynamic = 'force-dynamic'
 
-import FunPoll from '@/components/FunPoll'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { isDeadlinePassed } from '@/lib/scoring'
@@ -10,11 +9,15 @@ import LocalDateTime from '@/components/LocalDateTime'
 import GpWeekendSchedule from '@/components/GpWeekendSchedule'
 import { getT } from '@/lib/i18n/server'
 import { rankTriatlo } from '@/lib/tiebreak'
+import SeasonCountdown from '@/components/SeasonCountdown'
+import SeasonStandings from '@/components/SeasonStandings'
+import { getSeasonStandings, NEXT_SEASON } from '@/lib/season'
 import { gpName, LOCALE } from '@/lib/i18n'
 
 export default async function HomePage() {
   const { t, lang } = await getT()
   const loc = LOCALE[lang]
+  const standings = await getSeasonStandings()
   const supabase = await createClient()
   const {
     data: { user },
@@ -123,6 +126,15 @@ export default async function HomePage() {
         <p className="text-gray-400 text-sm mt-1">{t('home.league')}</p>
       </div>
 
+      {/* ── Headline: the next two big dates ── */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <SeasonCountdown tone="gold" icon="🧪" title={t('sc.testing')} place={t('sc.testPlace')} note={t('sc.testNote')} targetIso={NEXT_SEASON.testingStartIso} />
+        <SeasonCountdown tone="red" icon="🏁" title={t('sc.firstGp', { y: NEXT_SEASON.year })} place={t('sc.gpPlace')} note={t('sc.gpNote')} targetIso={NEXT_SEASON.firstGpStartIso} />
+      </div>
+
+      {/* ── Final F1 championship tables ── */}
+      {standings && <SeasonStandings data={standings} lang={lang} />}
+
       {nextGp && (
         <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-f1red/20 to-f1dark border border-f1red/30 p-8">
           <div className="relative z-10">
@@ -204,8 +216,6 @@ export default async function HomePage() {
           </div>
         </div>
       )}
-
-      <FunPoll />
 
       <Link href="/campeonato" className="group flex items-center gap-4 rounded-2xl border border-f1red/40 bg-gradient-to-r from-f1red/20 via-gray-900 to-gray-900 px-5 py-4 hover:border-f1red transition-colors">
         <span className="text-3xl">📈</span>

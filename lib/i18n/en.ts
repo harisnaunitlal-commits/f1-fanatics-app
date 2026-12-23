@@ -453,6 +453,22 @@ export const EN: Record<keyof typeof PT, string> = {
   'up.save': '💾 Save password',
   'up.mismatch': 'The passwords do not match.',
 
+  'sc.mzTime': 'Mozambique time',
+  'sc.started': '🟢 It has started!',
+  'sc.testing': 'Pre-season testing',
+  'sc.firstGp': '{y} season opener',
+  'st.drivers': '{y} Drivers’ Championship',
+  'st.teams': '{y} Constructors’ Championship',
+  'st.champion': 'CHAMPION {y}',
+  'st.pts': 'Pts',
+  'st.final': 'Final standings',
+  'st.source': 'Source: OpenF1 · unofficial data',
+
+  'sc.testPlace': 'Bahrain · Sakhir',
+  'sc.testNote': '24–27 Feb · 4 days · starts 10:00 local (usual time, to be confirmed)',
+  'sc.gpPlace': 'Bahrain GP',
+  'sc.gpNote': 'Sprint weekend · 12–14 Mar · provisional calendar',
+
   // Qualifying lock
   'ql.title': 'Submissions are not open yet',
   'ql.gp': '{gp} GP',

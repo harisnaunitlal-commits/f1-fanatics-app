@@ -451,6 +451,22 @@ export const PT = {
   'up.save': '💾 Guardar password',
   'up.mismatch': 'As passwords não coincidem.',
 
+  'sc.mzTime': 'hora de Moçambique',
+  'sc.started': '🟢 Já começou!',
+  'sc.testing': 'Testes de pré-época',
+  'sc.firstGp': 'Arranque da época {y}',
+  'st.drivers': 'Campeonato de Pilotos {y}',
+  'st.teams': 'Campeonato de Construtores {y}',
+  'st.champion': 'CAMPEÃO {y}',
+  'st.pts': 'Pts',
+  'st.final': 'Classificação final',
+  'st.source': 'Fonte: OpenF1 · dados não-oficiais',
+
+  'sc.testPlace': 'Bahrain · Sakhir',
+  'sc.testNote': '24–27 Fev · 4 dias · início às 10:00 locais (horário habitual, por confirmar)',
+  'sc.gpPlace': 'GP do Bahrain',
+  'sc.gpNote': 'Fim de semana Sprint · 12–14 Mar · calendário provisório',
+
   // Qualifying bloqueado
   'ql.title': 'Submissões ainda não abertas',
   'ql.gp': 'GP {gp}',
