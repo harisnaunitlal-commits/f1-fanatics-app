@@ -30,7 +30,7 @@ const FIELD_LABELS: Record<string, string> = {
 const LOGO_URL = 'https://app.beiraf1fanatics.com/logos/beira-f1.png'
 
 // ─── Base HTML wrapper ─────────────────────────────────────────────────────────
-function baseHtml(content: string, useLogo = false): string {
+function baseHtml(content: string, useLogo = false, lang: 'pt' | 'en' = 'pt'): string {
   const headerIcon = useLogo
     ? `<div style="margin-bottom:14px;display:inline-block;background:#fff;border-radius:50%;width:80px;height:80px;overflow:hidden;line-height:80px;border:3px solid #e10600;box-shadow:0 0 0 3px #1a0000;">
         <img src="${LOGO_URL}" width="72" height="72" alt="Beira F1 Fanatics" style="display:block;border-radius:50%;">
@@ -38,7 +38,7 @@ function baseHtml(content: string, useLogo = false): string {
     : `<div style="font-size:32px;margin-bottom:8px;">🏎️</div>`
 
   return `<!DOCTYPE html>
-<html lang="pt">
+<html lang="${lang}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -53,7 +53,7 @@ function baseHtml(content: string, useLogo = false): string {
           <td style="background:#111;border-radius:16px 16px 0 0;padding:28px 32px;text-align:center;border-bottom:3px solid #e10600;">
             ${headerIcon}
             <div style="color:#e10600;font-size:22px;font-weight:900;letter-spacing:1px;">BEIRA F1 FANATICS</div>
-            <div style="color:#6b7280;font-size:12px;margin-top:4px;">Beira, Moçambique · Temporada 2026</div>
+            <div style="color:#6b7280;font-size:12px;margin-top:4px;">${lang === 'en' ? 'Beira, Mozambique · 2026 Season' : 'Beira, Moçambique · Temporada 2026'}</div>
           </td>
         </tr>
         <!-- Content -->
@@ -66,7 +66,7 @@ function baseHtml(content: string, useLogo = false): string {
         <tr>
           <td style="padding:20px 32px;text-align:center;">
             <div style="color:#4b5563;font-size:12px;">
-              Beira F1 Fanatics · Fundada 27 Mar 2021<br>
+              Beira F1 Fanatics · ${lang === 'en' ? 'Founded 27 Mar 2021' : 'Fundada 27 Mar 2021'}<br>
               <a href="https://app.beiraf1fanatics.com" style="color:#e10600;text-decoration:none;">app.beiraf1fanatics.com</a>
             </div>
           </td>
@@ -566,4 +566,153 @@ function buildTriatloHtml({
       </a>
     </div>
   `)
+}
+
+// ─── Email 4: Christmas and New Year greetings (to every member, in their own language) ─────────────────────
+const escHtml = (v: string) => v.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string))
+
+const GREETINGS = {
+  pt: {
+    subject: '🎄 Feliz Natal e um Próspero Ano Novo — Beira F1 Fanatics 🏁',
+    pre: 'Boas Festas da família Beira F1 Fanatics',
+    merry: 'Feliz Natal',
+    andNew: 'e um Próspero Ano Novo',
+    p1: 'Antes de qualquer pódio, queremos dizer-te uma coisa simples: <strong style="color:#fbbf24;">obrigado</strong>. Obrigado por fazeres parte desta família que a Fórmula 1 nos deu — pelas previsões, pelas gargalhadas, pelas discussões amigáveis e por cada domingo de corrida vivido em conjunto.',
+    p2: 'Neste Natal, desejamos que a tua mesa esteja cheia, a tua casa em paz e o teu coração agradecido. Que possas abraçar quem mais amas, recordar com carinho quem já não está e partilhar o que temos de melhor: tempo, saúde e união. Seja qual for a forma como celebras esta quadra, que seja com amor e gratidão.',
+    quote: '“Na vida, como na F1, ninguém vence sozinho: por trás de cada pódio há uma equipa — e a melhor equipa é sempre a família.”',
+    boxTitle: 'Boletim da Direcção de Corrida · Edição de Natal',
+    notes: [
+      ['🟡', '<strong>Bandeira amarela na sobremesa:</strong> reduzir a velocidade à terceira fatia de bolo.'],
+      ['⚖️', '<strong>5 segundos de penalização</strong> a quem ultrapassar os limites da mesa (<em>track limits!</em>).'],
+      ['🚗', '<strong>Safety Car em pista</strong> sempre que um familiar começar a explicar a estratégia de pneus a meio da ceia.'],
+      ['🔧', '<strong>Pit stop obrigatório</strong> depois do almoço: troca de pneus (chinelos) e uma sesta de, no mínimo, 20 minutos.'],
+      ['🏁', '<strong>Regime de parc fermé:</strong> ninguém mexe no último pastel sem autorização da direcção.'],
+    ],
+    champs: 'Os nossos campeões de 2026',
+    champRows: [['Triatlo', 'Haris'], ['F1 Play', 'Amarildo'], ['F1 Fantasy', 'Remane'], ['F1 Predict', 'Haris']],
+    champNote: 'Parabéns a todos — e a todos os que lutaram até à última volta!',
+    lights: 'Rumo a 2027',
+    lightsOut: 'LIGHTS OUT…',
+    p3: 'A nossa grelha já está a aquecer os pneus para 2027: mais previsões, mais telemetria ao vivo, mais emoção — e a plataforma já fala português e inglês, para que ninguém fique de fora.',
+    wish: 'Que 2027 te traga saúde, paz, união e prosperidade — a ti e a todos os que amas.',
+    boas: 'Boas Festas! 🎄✨',
+    regards: 'Com carinho,',
+    role: 'Fundador · Beira F1 Fanatics',
+    ps: '<strong>P.S.</strong> Sim, o campeão do Triatlo 2026 é quem está a escrever este email. Prometo ser humilde… até à primeira corrida de 2027. 🏆😉',
+    cta: '🏎️ Visitar a plataforma →',
+  },
+  en: {
+    subject: '🎄 Merry Christmas and a Prosperous New Year — Beira F1 Fanatics 🏁',
+    pre: 'Season’s greetings from the Beira F1 Fanatics family',
+    merry: 'Merry Christmas',
+    andNew: 'and a Prosperous New Year',
+    p1: 'Before any podium, we want to tell you something simple: <strong style="color:#fbbf24;">thank you</strong>. Thank you for being part of this family that Formula 1 gave us — for the predictions, the laughs, the friendly arguments and every race Sunday we lived together.',
+    p2: 'This Christmas, we wish your table to be full, your home at peace and your heart grateful. May you hug the people you love most, remember fondly those who are no longer with us and share the best we have: time, health and togetherness. However you celebrate this season, may it be with love and gratitude.',
+    quote: '“In life, as in F1, nobody wins alone: behind every podium there is a team — and the best team is always the family.”',
+    boxTitle: 'Race Control Bulletin · Christmas Edition',
+    notes: [
+      ['🟡', '<strong>Yellow flag at dessert:</strong> slow down at the third slice of cake.'],
+      ['⚖️', '<strong>5-second penalty</strong> for anyone exceeding the limits of the table (<em>track limits!</em>).'],
+      ['🚗', '<strong>Safety Car on track</strong> whenever a relative starts explaining tyre strategy in the middle of dinner.'],
+      ['🔧', '<strong>Mandatory pit stop</strong> after lunch: tyre change (slippers) and a nap of at least 20 minutes.'],
+      ['🏁', '<strong>Parc fermé rules:</strong> nobody touches the last pastry without the stewards’ permission.'],
+    ],
+    champs: 'Our 2026 champions',
+    champRows: [['Triathlon', 'Haris'], ['F1 Play', 'Amarildo'], ['F1 Fantasy', 'Remane'], ['F1 Predict', 'Haris']],
+    champNote: 'Congratulations to all — and to everyone who fought until the last lap!',
+    lights: 'Road to 2027',
+    lightsOut: 'LIGHTS OUT…',
+    p3: 'Our grid is already warming up the tyres for 2027: more predictions, more live telemetry, more excitement — and the platform now speaks Portuguese and English, so nobody is left out.',
+    wish: 'May 2027 bring you health, peace, togetherness and prosperity — to you and to everyone you love.',
+    boas: 'Happy Holidays! 🎄✨',
+    regards: 'With warm wishes,',
+    role: 'Founder · Beira F1 Fanatics',
+    ps: '<strong>P.S.</strong> Yes, the 2026 Triathlon champion is the one writing this email. I promise to be humble… until the first race of 2027. 🏆😉',
+    cta: '🏎️ Visit the platform →',
+  },
+} as const
+
+export function buildSeasonGreetings(lang: 'pt' | 'en', name: string) {
+  const c = GREETINGS[lang]
+  const gold = '#d4af37'
+  const html = baseHtml(`
+    <!-- hidden preview text -->
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${c.pre}</div>
+
+    <!-- Hero -->
+    <div style="text-align:center;padding:10px 0 22px;">
+      <div style="font-size:15px;letter-spacing:10px;color:${gold};margin-bottom:12px;">✦ ✦ ✦</div>
+      <div style="font-size:46px;line-height:1;margin-bottom:10px;">🎄</div>
+      <div style="font-family:Georgia,'Times New Roman',serif;color:#fef3c7;font-size:40px;font-weight:700;letter-spacing:1px;line-height:1.1;">${c.merry}</div>
+      <div style="font-family:Georgia,'Times New Roman',serif;color:${gold};font-size:21px;font-style:italic;margin-top:8px;">${c.andNew}</div>
+      <div style="margin:18px auto 0;width:140px;border-top:2px solid ${gold};"></div>
+      <div style="color:#6b7280;font-size:12px;letter-spacing:4px;margin-top:10px;">2026  ·  2027</div>
+    </div>
+
+    <p style="color:#f9fafb;font-size:17px;font-weight:700;margin:6px 0 14px;">${escHtml(name)},</p>
+    <p style="color:#d1d5db;font-size:15px;line-height:1.75;margin:0 0 14px;">${c.p1}</p>
+    <p style="color:#d1d5db;font-size:15px;line-height:1.75;margin:0 0 20px;">${c.p2}</p>
+
+    <!-- Quote -->
+    <div style="border-left:4px solid ${gold};background:#0f172a;border-radius:4px 12px 12px 4px;padding:16px 20px;margin:0 0 26px;">
+      <p style="color:#fef3c7;font-family:Georgia,'Times New Roman',serif;font-size:16px;font-style:italic;line-height:1.7;margin:0;">${c.quote}</p>
+    </div>
+
+    <!-- Race Control bulletin -->
+    <div style="background:#0b0f19;border:1px solid #fbbf2455;border-radius:14px;overflow:hidden;margin:0 0 26px;">
+      <div style="background:#1f1500;padding:11px 18px;border-bottom:1px solid #fbbf2455;">
+        <span style="color:#fbbf24;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;">🚦 ${c.boxTitle}</span>
+      </div>
+      <table width="100%" cellpadding="0" cellspacing="0">
+        ${c.notes.map(([icon, text], i) => `
+        <tr>
+          <td style="width:44px;padding:12px 0 12px 16px;font-size:20px;vertical-align:top;${i < c.notes.length - 1 ? 'border-bottom:1px solid #1f2937;' : ''}">${icon}</td>
+          <td style="padding:12px 16px 12px 8px;color:#d1d5db;font-size:14px;line-height:1.6;${i < c.notes.length - 1 ? 'border-bottom:1px solid #1f2937;' : ''}">${text}</td>
+        </tr>`).join('')}
+      </table>
+    </div>
+
+    <!-- Champions -->
+    <div style="background:linear-gradient(135deg,#1a1200,#111827);border:1px solid ${gold}88;border-radius:14px;padding:18px 20px;margin:0 0 26px;">
+      <div style="text-align:center;color:${gold};font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">🏆 ${c.champs}</div>
+      <table width="100%" cellpadding="0" cellspacing="0">
+        ${c.champRows.map(([league, who]) => `
+        <tr>
+          <td style="padding:7px 0;color:#9ca3af;font-size:13px;border-bottom:1px solid #2a2a2a;">${league}</td>
+          <td style="padding:7px 0;text-align:right;color:#fef3c7;font-size:15px;font-weight:800;border-bottom:1px solid #2a2a2a;">👑 ${who}</td>
+        </tr>`).join('')}
+      </table>
+      <div style="text-align:center;color:#9ca3af;font-size:12px;margin-top:12px;font-style:italic;">${c.champNote}</div>
+    </div>
+
+    <!-- 2027 -->
+    <div style="text-align:center;margin:0 0 8px;">
+      <div style="color:#6b7280;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;">${c.lights}</div>
+      <div style="font-size:26px;letter-spacing:6px;margin:10px 0 6px;">🔴🔴🔴🔴🔴</div>
+      <div style="font-family:Georgia,'Times New Roman',serif;color:#f9fafb;font-size:22px;font-weight:700;letter-spacing:3px;">${c.lightsOut}</div>
+    </div>
+    <p style="color:#d1d5db;font-size:15px;line-height:1.75;margin:14px 0 18px;text-align:center;">${c.p3}</p>
+
+    <!-- Wish and signature -->
+    <p style="color:#f9fafb;font-size:16px;line-height:1.7;margin:0 0 6px;text-align:center;">${c.wish}</p>
+    <p style="color:${gold};font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;margin:6px 0 20px;text-align:center;">${c.boas}</p>
+
+    <div style="text-align:center;margin-bottom:22px;">
+      <div style="color:#9ca3af;font-size:14px;">${c.regards}</div>
+      <div style="color:#f9fafb;font-family:Georgia,'Times New Roman',serif;font-size:19px;font-style:italic;margin-top:6px;">Harishkumar Naunitlal</div>
+      <div style="color:#6b7280;font-size:12px;margin-top:2px;">${c.role}</div>
+    </div>
+
+    <div style="text-align:center;margin-bottom:22px;">
+      <a href="https://app.beiraf1fanatics.com" style="display:inline-block;background:#e10600;color:#fff;font-weight:700;font-size:14px;padding:14px 32px;border-radius:10px;text-decoration:none;letter-spacing:0.5px;">${c.cta}</a>
+    </div>
+
+    <p style="color:#6b7280;font-size:12px;line-height:1.6;margin:0;text-align:center;border-top:1px solid #1f2937;padding-top:14px;">${c.ps}</p>
+  `, true, lang)
+  return { subject: c.subject, html }
+}
+
+export async function sendSeasonGreetings({ toEmail, toName, lang }: { toEmail: string; toName: string; lang: 'pt' | 'en' }) {
+  const { subject, html } = buildSeasonGreetings(lang, toName)
+  return getResend().emails.send({ from: FROM, to: toEmail, subject, html })
 }
