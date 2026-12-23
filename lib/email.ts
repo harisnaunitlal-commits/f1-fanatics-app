@@ -598,7 +598,6 @@ const GREETINGS = {
     boas: 'Boas Festas! 🎄✨',
     regards: 'Com carinho,',
     role: 'Fundador · Beira F1 Fanatics',
-    ps: '<strong>P.S.</strong> Sim, o campeão do Triatlo 2026 é quem está a escrever este email. Prometo ser humilde… até à primeira corrida de 2027. 🏆😉',
     cta: '🏎️ Visitar a plataforma →',
   },
   en: {
@@ -627,7 +626,6 @@ const GREETINGS = {
     boas: 'Happy Holidays! 🎄✨',
     regards: 'With warm wishes,',
     role: 'Founder · Beira F1 Fanatics',
-    ps: '<strong>P.S.</strong> Yes, the 2026 Triathlon champion is the one writing this email. I promise to be humble… until the first race of 2027. 🏆😉',
     cta: '🏎️ Visit the platform →',
   },
 } as const
@@ -703,11 +701,10 @@ export function buildSeasonGreetings(lang: 'pt' | 'en', name: string) {
       <div style="color:#6b7280;font-size:12px;margin-top:2px;">${c.role}</div>
     </div>
 
-    <div style="text-align:center;margin-bottom:22px;">
+    <div style="text-align:center;margin-bottom:6px;">
       <a href="https://app.beiraf1fanatics.com" style="display:inline-block;background:#e10600;color:#fff;font-weight:700;font-size:14px;padding:14px 32px;border-radius:10px;text-decoration:none;letter-spacing:0.5px;">${c.cta}</a>
     </div>
 
-    <p style="color:#6b7280;font-size:12px;line-height:1.6;margin:0;text-align:center;border-top:1px solid #1f2937;padding-top:14px;">${c.ps}</p>
   `, true, lang)
   return { subject: c.subject, html }
 }
